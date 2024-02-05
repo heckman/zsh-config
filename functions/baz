@@ -1,0 +1,12 @@
+# language=zsh
+# shellcheck shell=bash
+# shellcheck disable=SC2086
+
+: # does not invoke function on initial call
+
+function baz(){
+  echo "it's ${baz:-BAZ}!"
+}
+
+echo done
+false

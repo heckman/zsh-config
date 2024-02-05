@@ -1,0 +1,6 @@
+# code: language=shellscript
+# zsh function for macOS
+#
+# Open one or more man pages each in a yellow terminal window
+
+for cmd in $@; do open x-man-page://$cmd; done

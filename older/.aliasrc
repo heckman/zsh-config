@@ -1,0 +1,53 @@
+# Navigation
+alias ,='cd "$HOME"; cd -P'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias .2='cd ../..'
+alias .3='cd ../../..'
+alias .4='cd ../../../..'
+alias .5='cd ../../../../..'
+alias ~='cd ~'
+alias -- -='cd -'
+alias 1='cd -'
+alias 2='cd -2'
+alias 3='cd -3'
+alias 4='cd -4'
+alias 5='cd -5'
+
+# Applications
+alias chrome='"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"'
+alias firefox='/Applications/Firefox.app/Contents/MacOS/firefox'
+alias odrive='python "$HOME/.odrive/bin/6808/odrive.py"'
+alias shadow='figlet -f ANSI\ shadow'
+alias mysql='/usr/local/mysql/bin/mysql -u root -p'
+alias mysqlv='/usr/local/mysql/bin/mysql -u root -p --comments --force -vvv'
+
+
+# Editors
+alias    typora='open -a Typora'
+alias        tp='open -a Typora'
+alias panwriter='open -a PanWriter'
+alias        pw='open -a PanWriter'
+alias        tm='/usr/local/bin/mate'
+alias code='/Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code'
+
+
+# Utilities
+alias svg2pdf='inkscape --export-type=pdf'
+alias sha='openssl sha1'
+alias sha1='openssl sha1'
+
+
+alias  ls='/bin/ls -G'
+alias lss='ls'
+alias lsl='ls -l'
+alias lsa='ls -a'
+alias lsg='ls -a1 | grep -i'
+
+alias ls1='ls -1'
+alias lsp='lsa | sed "s#^#$PWD/#"'
+
+alias ls.='lsl -d .*'
+
+
+

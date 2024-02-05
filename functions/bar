@@ -1,0 +1,6 @@
+#!/bin/zsh
+: # do not invole function on initial call
+
+# function bar(){
+  echo "it's ${bar:-BAR}!"
+# }

@@ -1,0 +1,18 @@
+# code: language=zsh
+# shellcheck shell=bash # (zsh not supported)
+# shellcheck disable=SC2048,SC2086,SC2168
+
+# autoloads and then executes a function
+# does not overwrite existing commands
+# returns 0 on success, 1 on failure
+
+local f
+for f in $*; do
+  type $f &> /dev/null && continue
+  # if not aborting if extant, must undefine function
+  # unfunction $f 2>/dev/null
+  autoload -Uz $f
+  $f || return 1
+  return 0
+done
+

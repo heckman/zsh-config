@@ -1,0 +1,8 @@
+# code: language=shellscript
+###
+: # do not invoke function on initial call
+
+function foo(){
+  echo "it's ${foo:-FOO}!"
+}
+

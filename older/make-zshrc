@@ -1,0 +1,13 @@
+#!/bin/zsh
+# assemble
+#
+#
+rc="${ZDOTDIR-$HOME}/.zshrc"
+
+if [[ -e $rc ]]; then echo "Error: $rc already exists.">&2; exit 1; fi
+echo '### THIS IS AN AUTO_GENERATED FILE -- DO NOT EDIT DIRECTLY ###' > $rc
+echo >> $rc
+local file=
+for file in $ZDOTDIR/includes/<->-*.zsh(n); do
+  cat $file >> $rc
+done

@@ -1,0 +1,11 @@
+set -x
+
+(){
+  if [[ -d $1 ]]; then
+    for f in $1/TOKEN; do
+      export "${f##*/}"="$(grep -v '#' $f)"
+    done
+  fi
+} "." # because the .ssh directory shall not be shared
+#%
+echo '=='"$TOKEN"'=='

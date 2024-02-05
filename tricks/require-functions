@@ -1,0 +1,39 @@
+#!/usr/bin/env zsh
+#
+# This is a zsh script skeleton
+
+usage="
+
+"
+
+emulate -L zsh
+# setopt extended_glob
+
+# load autoloadable functions
+(){ local f; for f in $*; do type $f &> /dev/null && continue
+    unfunction $f 2>/dev/null; autoload $f; $f || exit 66; done
+# require
+} foo bar baz
+
+
+# exit with an optonal error message (default "") and exit code (default 1)
+function old_die(){ [[ ${#1} -gt 0 ]] && echo $1 >&2; exit ${2:-1}; }
+
+function die(){
+    local exit_code
+    [[ $1 = <-> ]] && { exit_code=$1; shift }
+    [ $# -gt 0 ] && echo $1 >&2
+    exit ${exit_code:-1}
+}
+
+
+funtion help(){ echo $usage; exit 0; }
+
+
+
+foo=FOO bar=BAR baz=BAZ
+
+foo
+bar
+baz
+die "error message" 42

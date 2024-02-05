@@ -1,0 +1,1 @@
+../plugins/ohmyzsh/plugins/macos/macos.plugin.zsh
