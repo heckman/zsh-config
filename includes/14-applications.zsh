@@ -35,8 +35,10 @@ alias c.='c .'
 # Open zsh config in VS Code
 alias c.z='code $ZDOTDIR/*.code-workspace'
 #;
+
 #: iTerm
-alias mnrva='iterm mnrva'
+test -e "${ZDOTDIR}/.iterm2_shell_integration.zsh" && source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
+
 function iterm() {
 	if [[ -v 1 ]]; then
 		osascript 2>/dev/null << EOF
@@ -52,6 +54,10 @@ EOF
 EOF
 	fi
 }
+
+#;
+#;;
+
 function tab() {
 	case "$(frontmost-app)" in
 	iTerm2) osascript <<EOF
@@ -71,6 +77,19 @@ EOF
 	esac
 }
 #;
+
+#: joplin
+
+function jp(){
+	local token="$JOPLIN_API_TOKEN"
+	local port=41184
+	local delim
+	if grep -q '\?' <<< "$1"; then delim='&'; else delim='?'; fi
+	curl -s "http://localhost:${port}/$1${delim}token=${token}"
+}
+
+#;
+
 
 #;;;
 

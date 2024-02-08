@@ -1,5 +1,46 @@
 #####
 #%% Utilities
+#:: Utilites
+#   --------
+#: info
+
+if (( $+commands[info] )); then
+	# no need to set INFOPATH as it is auto-generated from PATH
+	alias infopaths="info --debug=2 --output=/dev/null |& awk -F'info: adding | to INFOPATH' 'NF==3{print \$2}'"
+fi
+
+#;
+#: gawk
+
+if (( $+commands[gawk] )); then
+	# export -T creates a "tied" pair
+	# export -U makes sure it's unique?
+	export -UT AWKPATH awkpath
+	awkpath=(
+		.
+		~/.local/share/awk(N)
+		/opt/homebrew/share/awk(N)
+		/usr/local/share/awk(N)
+		/usr/share/awk(N)
+	)
+	alias awkpaths='echo ${(F)awkpath}'
+fi
+
+#;
+#: ffzf
+
+if (( $+commands[fzf] )) && [[ $- == *i* ]]; then
+	source "/opt/homebrew/opt/fzf/shell/completion.zsh" 2> /dev/null
+	source "/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
+fi
+
+#;
+#: direnv
+eval "$(direnv hook zsh)"
+#;
+#;;
+
+
 #% Core
 function replace-command { # alias $1 to $2 (or $3 if $2 doesn't exist)
 	if (( $+commands[$2] )); then

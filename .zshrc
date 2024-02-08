@@ -7,7 +7,9 @@
   # set variables here that will be used by the included scripts
   # local foo_path=~/.config/foo
   local file=
-  for file in $ZDOTDIR/includes/<->-*.zsh(n); do # <-> matches any number
+  for file in $ZDOTDIR/includes/<->*-*.zsh(n); do # <-> matches any number
+    # echo $file
     source $file
   done
 } "$@"
+

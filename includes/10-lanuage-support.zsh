@@ -1,63 +1,6 @@
-#::: Integrations
-#    ============
-#:: Utilites
-#   --------
-#: info
+#::: Programming Language Support
 
-if (( $+commands[info] )); then
-	# no need to set INFOPATH as it is auto-generated from PATH
-	alias infopaths="info --debug=2 --output=/dev/null |& awk -F'info: adding | to INFOPATH' 'NF==3{print \$2}'"
-fi
 
-#;
-#: gawk
-
-if (( $+commands[gawk] )); then
-	# export -T creates a "tied" pair
-	# export -U makes sure it's unique?
-	export -UT AWKPATH awkpath
-	awkpath=(
-		.
-		~/.local/share/awk(N)
-		/opt/homebrew/share/awk(N)
-		/usr/local/share/awk(N)
-		/usr/share/awk(N)
-	)
-	alias awkpaths='echo ${(F)awkpath}'
-fi
-
-#;
-#: ffzf
-
-if (( $+commands[fzf] )) && [[ $- == *i* ]]; then
-	source "/opt/homebrew/opt/fzf/shell/completion.zsh" 2> /dev/null
-	source "/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
-fi
-
-#;
-#: direnv
-eval "$(direnv hook zsh)"
-#;
-#;;
-#:: Applications
-#   ------------
-#: joplin
-
-function jp(){
-	local token="$JOPLIN_API_TOKEN"
-	local port=41184
-	local delim
-	if grep -q '\?' <<< "$1"; then delim='&'; else delim='?'; fi
-	curl -s "http://localhost:${port}/$1${delim}token=${token}"
-}
-
-#;
-#: iterm2
-
-test -e "${ZDOTDIR}/.iterm2_shell_integration.zsh" && source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
-
-#;
-#;;
 #:: Programming Languages
 #   ---------------------
 #: cargo
