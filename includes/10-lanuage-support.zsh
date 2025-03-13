@@ -43,7 +43,8 @@ export JAVA_HOME="/opt/homebrew/Cellar/openjdk/18.0.1/libexec/openjdk.jdk/Conten
 #: golang
 
 export GOPATH=$HOME/.golang
-export GOROOT=/opt/homebrew/bin/
+# export GOROOT=/opt/homebrew/bin/
+export GOROOT=$(brew --prefix go)/libexec
 export PATH=$PATH:$GOPATH/bin
 
 #;

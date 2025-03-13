@@ -4,6 +4,8 @@
 #
 # (additional to the oh my zsh macos plugin)
 
+
+
 # display the items that can run in the backgound
 # filtered by developer
 alias background-developer='sudo sfltool dumpbtm | awk '"'"'/^ *Name/{printf substr($0,23)}/^ *Developer Name/{print " (",substr($0,24),")"}'"'"' | sort -u GI'
@@ -105,4 +107,23 @@ function set-default-browser-for-webloc-files() { local app_name=$1 id=
     exit 1
   fi
 }
+
+set-icon(){ local target="$1" icon="$2"
+  if [[ -n "$icon" ]]
+  then
+    [[ -f "$icon" ]] \
+    || icon="$(fd -1 "${2}" "$XDG_DATA_HOME/icons")"
+  else
+    icon="$target"
+  fi
+  if [[ -z "${icon:-}" ]]
+  then
+    echo "'$2' icon not found; available icons:" >&2
+    ls "$XDG_DATA_HOME/icons" | sed 's/^\(.*\)\.[^.]*$/  \1/'
+  else
+    fileicon --quiet set "$target" "$icon" \
+    && echo "'$(basename "${icon%.*}")' icon applied to '${target}'"
+  fi
+}
+alias unset-icon='fileicon rm'
 

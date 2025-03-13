@@ -2,11 +2,18 @@
 
 While reading [the source of a zsh
 plugin](https://raw.githubusercontent.com/zsh-users/zsh-syntax-highlighting/master/zsh-syntax-highlighting.zsh), I learnt that you can
-get the directory of then enclosing script with:
+get the directory of the enclosing script with:
 
 ```zsh
 ${${(%):-%N}:A:h}
 ```
+
+Omitting the `:h` modifier will produce the absolute path to the script.
+
+Unlike `$0`, `${(%):-%N}` will produce an enclosing script even if it
+is sourced.
+Like `$0`, `${(%):-%N}` will produce the name of the enclosing function,
+if any, in which case `${${(%):-%N}:A:h}` will not be meaningful.
 
 ## Explanation
 
@@ -14,7 +21,7 @@ The quotes that follow are from the [The Z Shell Manual](https://zsh.sourceforge
 
 ### 1. Nested Substitution
 
->   Substitution is performed from the inside outwards.
+> Substitution is performed from the inside outwards.
 
 #### `${name:=word}` (Parameter Expansion)
 

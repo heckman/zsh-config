@@ -8,6 +8,9 @@
 # which references zsh buch s.82 (z.B. find / ... NE)
 # and http://rayninfo.co.uk/tips/zshtips.html
 
+# not alias but where do I put it?
+alias ag='alias | grep -E'
+
 # {{{ count
 alias -g C='| wc -l'
 #}}}

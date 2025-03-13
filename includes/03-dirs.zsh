@@ -24,8 +24,8 @@ _hash_dir   data    ~/.local/share  XDG_DATA_HOME
 _hash_dir   config  ~/.config       XDG_CONFIG_HOME
 _hash_dir   state   ~/.local/state  XDG_STATE_HOME
 _hash_dir   cache   ~/.cache        XDG_CACHE_HOME
-_hash_dir   run     ~/.run          XDG_RUNTIME_DIR  # not a default?
-export XDG_DATA_DIRS='/usr/local/share/:/usr/share/'
+# _hash_dir   run     ~/.run          XDG_RUNTIME_DIR  # not a default?
+export XDG_DATA_DIRS='/opt/homebrew/share:/usr/local/share:/usr/share'
 [[ -d '/etc/xdg' ]] && export XDG_CONFIG_DIRS='/etc/xdg'
 #;
 
@@ -33,28 +33,32 @@ export XDG_DATA_DIRS='/usr/local/share/:/usr/share/'
 _hash_dir   k    ~/Desktop     XDG_DESKTOP_DIR
 _hash_dir   y    ~/Downloads   XDG_DOWNLOAD_DIR
 _hash_dir   tpl  ~/Templates   XDG_TEMPLATES_DIR # linux standard?
-_hash_dir   s    ~/Public      XDG_PUBLICSHARE_DIR
+_hash_dir   pub  ~/Public      XDG_PUBLICSHARE_DIR
 _hash_dir   doc  ~/Documents   XDG_DOCUMENTS_DIR
-_hash_dir   l    ~/Music       XDG_MUSIC_DIR
+_hash_dir   m    ~/Music       XDG_MUSIC_DIR
 _hash_dir   p    ~/Pictures    XDG_PICTURES_DIR
 _hash_dir   v    ~/Movies      XDG_VIDEOS_DIR
 #;
 
 #: Other standardish dirs
-_hash_dir   z    "$ZDOTDIR"
-_hash_dir   bin  ~/.local/bin
+_hash_dir   z     "$ZDOTDIR"
+_hash_dir   local ~/.local
+_hash_dir   bin   ~/.local/bin
 #;
 
 #: Custom dirs for hobo
 _hash_dir   u    ~/bin
 _hash_dir   d    ~/dev
+_hash_dir   r    ~/dev/repos
 _hash_dir   i    ~/Incomming
 _hash_dir   od   ~/Cloud/odrive
 _hash_dir   db   ~/Cloud/odrive/Dropbox
 _hash_dir   tmp  ~/Desktop/…Temp
 _hash_dir   ds   ~/Development
 _hash_dir   sb   ~/Sandbox
-_hash_dir   dw   ~/Drawer
+_hash_dir   c    ~/Chitbox
+_hash_dir   w    ~/Drawer
+_hash_dir   L    ~/Personal/finances/Ledger
 #;
 #: Shortcuts to current project directories on hobo
 #

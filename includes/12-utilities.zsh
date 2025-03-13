@@ -34,6 +34,29 @@ if (( $+commands[fzf] )) && [[ $- == *i* ]]; then
 	source "/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
 fi
 
+# these also apply to command completeions, so don't bind enter here:
+# export FZF_DEFAULT_OPTS="--bind 'enter:become(open {})' --preview='ctpv {}'"
+# export FZF_DEFAULT_OPTS="--preview='ctpv {}'"
+export FZF_COMPLETION_DIR_COMMANDS="cd pushd rmdir tree"
+export FZF_DEFAULT_COMMAND="fd"
+# export FZF_CTRL_T_COMMAND="fd --type=f"
+export FZF_ALT_C_COMMAND="fd --follow --type=d"
+
+#   _fzf_compgen_path() {
+#     echo "$1"
+#     command find -L "$1" \
+#       -name .git -prune -o -name .hg -prune -o -name .svn -prune -o \( -type d -o -type f -o -type l \) \
+#       -a -not -path "$1" -print 2> /dev/null | sed 's@^\./@@'
+#   }
+#
+#   _fzf_compgen_dir() {
+#     command find -L "$1" \
+#       -name .git -prune -o -name .hg -prune -o -name .svn -prune -o -type d \
+#       -a -not -path "$1" -print 2> /dev/null | sed 's@^\./@@'
+#   }
+_fzf_compgen_path() { fd --type file --type directory --type symlink -- "$1" ; }
+_fzf_compgen_dir() { fd --type directory -- "$1" ; }
+
 #;
 #: direnv
 eval "$(direnv hook zsh)"
@@ -163,35 +186,8 @@ function find-up() {
 	)
 }
 #%
-#% Homebrew
-alias bi='brew info'
-alias bls='brew list'
-alias bwh='brew whence'
-alias bs='brew search'
-alias bup='brew upgrade'
-alias bin='brew install'
-alias bunin='brew uninstall'
-alias bbin='/bin/ls "${HOMEBREW_PREFIX:-/opt/homebrew}/bin"'
-
-## bcs (brew command list) - list commands installed by a given package
-##
-## assumes filenames do not contain an @ (at sign)
-bcs(){
-	for p in "$@"; do
-		/bin/ls -lFD @ "${HOMEBREW_PREFIX:-/opt/homebrew}/bin" |
-			/usr/bin/awk -F '@ ' '
-				/Cellar\/'"$p"'\//{
-					sub(/^.*\/Cellar\//,"",$3)
-					sub(/\/.*$/,"",$3)
-					print $2 "\t" $3
-				}
-			'
-	done |
-		/usr/bin/sort
-}
+#% JXA -javascript-for-automation
+alias jaxi='echo "COPY/PASTE:"; echo "ObjC.import(\"stdlib\")"; echo "var app = Application.currentApplication();app.includeStandardAdditions = true"; /usr/bin/osascript -il JavaScript'
 #%
-#%%
-
-
 
 
