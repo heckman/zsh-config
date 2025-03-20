@@ -160,3 +160,16 @@ export HLEDGER_DIR=/Users/erik/Personal/finances/Ledger
 
 #;
 
+#: android
+export ANDROID_USER_HOME="$XDG_DATA_HOME"/android
+alias adb='HOME="$XDG_DATA_HOME"/android adb'
+#;
+
+#: docker
+export DOCKER_CONFIG="$XDG_CONFIG_HOME"/docker
+#;
+
+#: tensorflow
+# previously used the default: ~/.keras
+export KERAS_HOME="$XDG_CONFIG_HOME"/keras
+#;
