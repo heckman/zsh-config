@@ -5,8 +5,6 @@
 
 export -U PATH path # -U for unique (must we do it for both of a tied pair?)
 path=( # (N): null if file doesn't exist
-  ~/bin(N) # my personal utilities
-  ~/.local/bin(N) # locally installed binaries
   ~/.cargo/bin(N) # rust binaries
   ~/.bun/bin(N) # javascript runtime
   /opt/homebrew/bin(N)
