@@ -7,8 +7,9 @@ alias bls='brew list'
 alias bwh='brew whence'
 alias bs='brew search'
 alias bup='brew upgrade'
-alias bin='brew install'
+alias binst='brew install'
 alias bunin='brew uninstall'
+alias buninst='brew uninstall'
 alias bbin='/bin/ls "${HOMEBREW_PREFIX:-/opt/homebrew}/bin"'
 
 ## bcs (brew command list) - list commands installed by a given package
