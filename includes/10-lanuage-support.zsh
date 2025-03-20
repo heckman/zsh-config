@@ -12,12 +12,15 @@
 
 # additions to PATH are in $ZDOTDIR/includes/02-paths.zsh
 
+# uncomment LDFLAGS, CPPFLAGS, and PKG_CONFIG_PATH
+# later if they seem necessary
+
 # For compilers to find ruby
-export LDFLAGS="-L/opt/homebrew/opt/ruby/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/ruby/include"
+# export LDFLAGS="-L/opt/homebrew/opt/ruby/lib"
+# export CPPFLAGS="-I/opt/homebrew/opt/ruby/include"
 
 # For pkg-config to find ruby
-export PKG_CONFIG_PATH="/opt/homebrew/opt/ruby/lib/pkgconfig"
+# export PKG_CONFIG_PATH="/opt/homebrew/opt/ruby/lib/pkgconfig"
 
 #;
 #: chruby
