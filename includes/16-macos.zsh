@@ -117,22 +117,75 @@ function set-default-browser-for-webloc-files() { local app_name=$1 id=
   fi
 }
 
+# wrappers for fileicon
+# requires fileicon (brew install fileicon)
 set-icon(){ local target="$1" icon="$2"
+  local icon_dir="$XDG_DATA_HOME/icons"
+  local message
+  if [[ -z "$target" ]]
+  then
+    echo "Usage: set-icon <target> [icon]" >&2
+    return 1
+  fi
+  if [[ ! -e "$target" ]]
+  then
+    echo "Target '$target' not found." >&2
+    return 1
+  fi
   if [[ -n "$icon" ]]
   then
-    [[ -f "$icon" ]] \
-    || icon="$(fd -1 "${2}" "$XDG_DATA_HOME/icons")"
+    if [[ -f "$icon" ]]
+    then
+      message="Applying file '$(basename "${icon%.*}")' as icon for '${target}'"
+    else
+      icon="$(
+        fd -1 "^$2\.icns$" "$icon_dir" | grep . ||
+        fd -1 "^$2\." "$icon_dir" | grep . ||
+        fd -1 "^$2" "$icon_dir" | grep . ||
+        fd -1 "$2" "$icon_dir" | grep .
+        fd --follow -1 "^$2\.icns$" "$icon_dir" | grep . ||
+        fd --follow -1 "^$2\." "$icon_dir" | grep . ||
+        fd --follow -1 "^$2" "$icon_dir" | grep . ||
+        fd --follow -1 "$2" "$icon_dir" | grep .
+      )" || {
+        echo "No icon found in '$icon_dir' for '$2'" >&2
+        return 1
+      }
+      message="Applying '$(basename "${icon%.*}")' icon to '${target}'"
+      if is-alias "$icon"
+      then
+        icon="$(alias-target "$icon")"
+        if [[ -z "$icon" ]]
+        then
+          echo "Alias target for '$icon' not found." >&2
+          return 1
+        fi
+      fi
+    fi
   else
     icon="$target"
+    message="No icon specified, using contents of '$target' for its own icon"
   fi
-  if [[ -z "${icon:-}" ]]
+  if [[ -f "$icon" ]]
   then
-    echo "'$2' icon not found; available icons:" >&2
-    ls "$XDG_DATA_HOME/icons" | sed 's/^\(.*\)\.[^.]*$/  \1/'
+    printf "%s..." "$message"
+    if fileicon --quiet set "$target" "$icon"
+    then
+      printf '%s\n' "OK"
+      return 0
+    else
+      echo "Failed to set icon for '$target'." >&2
+      return 1
+    fi
+  elif [[ -d "$icon" ]]
+  then
+    echo "No icon specified." >&2
+    return 1
   else
-    fileicon --quiet set "$target" "$icon" \
-    && echo "'$(basename "${icon%.*}")' icon applied to '${target}'"
+    echo "Icon '$icon' not found." >&2
+    return 1
   fi
 }
+alias get-cion='fileicon get'
 alias unset-icon='fileicon rm'
 
