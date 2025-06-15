@@ -23,9 +23,11 @@ alias hide-extension="SetFile -a E"
 function is-alias () { # test if a file is an alias
 	test 1 -eq "$(GetFileInfo -aa "$1")"
 }
-function get-alias () { # print the target file of the alias, can be used like "isAlias"
+function alias-target () { # print the target file of the alias, can be used like "isAlias"
     osascript 2> /dev/null  <<EOS
 tell application "Finder" to get posix path of (original item of ((POSIX file "$1") as alias) as alias)
+EOS
+}
 EOS
 }
 function alias2symlink () { local a="${1}" t="${2:-$1}" p
