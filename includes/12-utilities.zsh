@@ -10,7 +10,7 @@ export WINEPREFIX="$XDG_DATA_HOME"/wine
 #;
 
 #: wget
-alias wget="wget --hsts-file="$XDG_STATE_HOME"/wget-hsts"
+alias wget="wget --hsts-file=\"$XDG_STATE_HOME/wget-hsts\""
 #;
 
 #: tldr
@@ -18,7 +18,7 @@ export TLDR_CACHE_DIR="$XDG_CACHE_HOME"/tldr
 #;
 
 #: subversion
-alias svn="svn --config-dir $XDG_CONFIG_HOME/subversion"
+alias svn="svn --config-dir \"$XDG_CONFIG_HOME/subversion\""
 #;
 
 #: sqlite
@@ -26,7 +26,7 @@ export SQLITE_HISTORY="$XDG_CACHE_HOME"/sqlite_history
 #;
 
 #: openSSL
-RANDFILE=$XDG_CONFIG_HOME/openssl/rnd
+RANDFILE="$XDG_CONFIG_HOME"/openssl/rnd
 #;
 
 #   --------

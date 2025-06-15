@@ -5,7 +5,7 @@
 #   ---------------------
 
 #: python
-# previously used the default: ~/.keras
+# previously used the default: ~/.python_history
 export PYTHON_HISTORY="$XDG_STATE_HOME"/python_history
 #;
 
@@ -99,8 +99,7 @@ export PATH=$PATH:$GOPATH/bin
 #: scala
 
 # scala build tool
-alias sbt="sbt -ivy $XDG_DATA_HOME/ivy2 -sbt-dir $XDG_DATA_HOME/sbt"
-
+alias sbt="sbt -ivy \"$XDG_DATA_HOME/ivy2\" -sbt-dir \"$XDG_DATA_HOME/sbt\""
 #;
 
 

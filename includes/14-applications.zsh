@@ -162,7 +162,8 @@ export HLEDGER_DIR=/Users/erik/Personal/finances/Ledger
 
 #: android
 export ANDROID_USER_HOME="$XDG_DATA_HOME"/android
-alias adb='HOME="$XDG_DATA_HOME"/android adb'
+alias adb="HOME=\"$ANDROID_USER_HOME\" adb"
+
 #;
 
 #: docker
