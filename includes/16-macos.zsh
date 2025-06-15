@@ -28,6 +28,13 @@ function alias-target () { # print the target file of the alias, can be used lik
 tell application "Finder" to get posix path of (original item of ((POSIX file "$1") as alias) as alias)
 EOS
 }
+function alias-name-reset () {
+  osascript 2> /dev/null  <<EOS
+tell application "Finder"
+    set alias_file to alias POSIX file "$1"
+    set new_name to name of (original item of alias_file)
+    set name of alias_file to new_name
+end tell
 EOS
 }
 function alias2symlink () { local a="${1}" t="${2:-$1}" p
