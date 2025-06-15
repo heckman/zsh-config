@@ -26,12 +26,18 @@ export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME"/npm/npmrc
 # moved the entire directory here, hopefully it's all cache
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME"/npm
 #;
+#: pnpm
+alias pn=pnpm
+export PATH="$PATH:$HOME/dev/.pnpm-bin"
+#;
 #: perl
 export PERL_CPANM_HOME="$XDG_CACHE_HOME"/cpanm
 #;
 #: cargo
 export CARGO_HOME="$XDG_DATA_HOME"/cargo
 [[ -s "$CARGO_HOME/env" ]] && source "$CARGO_HOME/env" # about 2ms
+export "PATH=$PATH:$CARGO_HOME/bin"
+
 #;
 #: ruby
 
