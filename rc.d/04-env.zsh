@@ -6,11 +6,11 @@
 
 # Install Homebrew if it's not installed. See https://brew.sh for more info.
 # Need to do this before using $HOMEBREW_PREFIX.
-command -v brew > /dev/null ||
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# command -v brew > /dev/null ||
+    # /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
 # Initialize Homebrew environment variables.
-eval "$( brew shellenv )"
+# eval "$( brew shellenv )"
 
 # -U ensures each entry in these is unique (that is, discards duplicates).
 export -U PATH path FPATH fpath MANPATH manpath
@@ -21,7 +21,7 @@ export -UT INFOPATH infopath  # -T creates a "tied" pair; see below.
 # Note that each value in an array is expanded separately. Thus, we can use ~
 # for $HOME in each $path entry.
 path=(
-    /home/linuxbrew/.linuxbrew/bin(N)   # (N): null if file doesn't exist
+    # /home/linuxbrew/.linuxbrew/bin(N)   # (N): null if file doesn't exist
     ~/.local/bin
     $path
 )
@@ -37,7 +37,7 @@ fpath=(
     $fpath
     # Add Homebrew's dir to the end of $fpath, so that we use its completions
     # only for those commands that zsh doesn't already know how to complete.
-    $HOMEBREW_PREFIX/share/zsh/site-functions
+    # $HOMEBREW_PREFIX/share/zsh/site-functions
 )
 # As you can see above, you can include comments inside array declarations.
 
@@ -47,11 +47,11 @@ export PAGER=less
 
 # Set the default command to use for launching a text editor inside the
 # terminal. Used by Zsh's `fc`, but moreso by many external commands.
-export EDITOR=nano
+export EDITOR=vim
 
 # If `nano` is just a symlink to `pico`, then install Nano.
-[[ ${${:-=nano}:A} == ${${:-=pico}:A} ]] &&
-    brew install --formula nano
+# [[ ${${:-=nano}:A} == ${${:-=pico}:A} ]] &&
+    # brew install --formula nano
 
 # Set the default command to use for launching a text editor with a GUI (which
 # does not need to run inside the terminal). Setting it here to Visual Studio
