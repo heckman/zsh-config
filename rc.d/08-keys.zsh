@@ -9,6 +9,9 @@
 # https://github.com/marlonrichert/zsh-edit/blob/main/README.md#key-bindings
 #
 
+bindkey              '^I'         menu-complete
+bindkey "$terminfo[kcbt]" reverse-menu-complete
+
 # Enable the use of Ctrl-Q and Ctrl-S for keyboard shortcuts.
 unsetopt FLOW_CONTROL
 

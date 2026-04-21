@@ -16,7 +16,7 @@
 #           %#:  If user is root, then '#', else '%'
 # %(?,<a>,<b>):  If last exit status was 0, then <a>, else <b>
 # https://zsh.sourceforge.io/Doc/Release/Prompt-Expansion.html
-PS1="%F{%(?,10,9)}%#%f "  # 10 is bright green; 9 is bright red.
+PS1="%F{4}%1d %F{%(?,10,9)}%#%f "  # 10 is bright green; 9 is bright red.
 
 # Strings in "double quotes" are what is in some languages called "template
 # strings": They allow the use of $expansions inside, which are then

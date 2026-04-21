@@ -4,29 +4,27 @@
 
 # This file is sourced for each interactive session
 
-# might move these to an included file
-# but it would have to be quite early
-setopt NO_UNSET ERR_RETURN PIPE_FAIL
-setopt EXTENDED_GLOB
+# This is for safety,
+# we will disable it around problematic functions.
+setopt NO_unset
 
 # Wrapping everything an anonymous function
-# lets us use local scoping.
+# lets us use local scoping within.
 () {
 	typeset file=
 	# <-> matches any number and (n) sorts numerically
-	for file in $ZDOTDIR/rc.d/<->*.zsh(n)
-	do
-		# if file has two extensions,
-		# the first one must match HOST or OSTYPE,
-		# which is likely one of:
-		# linux-gnu, darwin, freebsd, or openbsd.
-		# :r trims the extension, then
-		# :e trims everything except the extension
-		case ${file:r:e} in
+	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) )
+		# files must start with a number
+		# if a file hase more than one extension
+		# this first one must match HOST or OSTYPE	
+		case ${file:r:e} {
 			''|$OSTYPE|$HOST) source $file;;
-		esac
-	done
+		}
 } "$@"
 
-
-#
+# We have to tolerate unset variables
+# othewise we see these at the prompt:
+# .znap.prompt.precmd:19: widgets[zle-$hook]: parameter not set
+# .zcolors.precmd:4: sg: parameter not set
+# .autocomplete:async:save-state:1: curcontext: parameter not set
+setopt UNSET

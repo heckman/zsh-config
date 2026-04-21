@@ -6,6 +6,12 @@
 # Set these after sourcing plugins, because those might set options, too.
 #
 
+
+# setopt NO_unset
+# setopt ERR_RETURN
+# setopt PIPE_FAIL
+# setopt EXTENDED_GLOB
+
 # Don't let > silently overwrite files. To overwrite, use >! instead.
 setopt NO_CLOBBER
 

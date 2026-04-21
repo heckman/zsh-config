@@ -30,15 +30,9 @@ local -a plugins=(
 znap clone $plugins
 
 # Load each plugin, one at a time.
-# process then in a function in which we can be less strict
-# about unset variables
-(){
-	setopt localoptions unset
-	local p=
-	for p in $plugins; do
-		znap source $p
-	done
-}
+local p=
+for p ( $plugins ) znap source $p
+
 # `znap eval <name> '<command>'` is like `eval "$( <command> )"` but with
 # caching and compilation of <command>'s output, making it ~10 times faster.
 znap eval zcolors zcolors   # Extra init code needed for zcolors.

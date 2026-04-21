@@ -5,7 +5,6 @@
 ###
 ### Plugin manager
 
-export REPOS=$HOME/Repos
 local znap_repo_dir=${REPOS:-$HOME/Repos}/marlonrichert
 local znap=$znap_repo_dir/zsh-snap/znap.zsh
 
