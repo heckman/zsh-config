@@ -9,7 +9,11 @@
 export PYTHON_HISTORY="$XDG_STATE_HOME"/python_history
 #;
 
-
+#: lua
+# first look in personal data directory for lua modules,
+# then the default locations
+export LUA_PATH="${XDG_DATA_HOME}/lua/?.lua;${XDG_DATA_HOME}/lua/?/init.lua;;"
+#;
 
 
 #: pipx
@@ -26,9 +30,45 @@ export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME"/npm/npmrc
 # moved the entire directory here, hopefully it's all cache
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME"/npm
 #;
+
+#: bun
+path=( $path ~/.bun/bin(N) ) # javascript runtime
+#;
+
+
+#: awk
+export AWK_HOME="$XDG_DATA_HOME/awk"
+path=( "$AWK_HOME/bin"(N) $path )
+# echo "$AWK_HOME/bin"
+# echo "${(F)${(s|:|)PATH}}"
+
+# export -T creates a "tied" pair
+# export -U makes sure it's unique?
+export -UT AWKPATH awkpath
+awkpath=(
+	.
+	$AWK_HOME(N)
+	/opt/local/share/awk(N)
+	/opt/homebrew/share/awk(N)
+	/usr/local/share/awk(N)
+	/usr/share/awk(N)
+)
+alias awkpaths='echo ${(F)awkpath}'
+
+export -UT AWKLIBPATH awklibpath
+awklibpath=(
+	/opt/local/lib/gawk(N)
+	/opt/homebrew/lib/awk(N)
+	/usr/local/share/awk(N)
+	/usr/share/awk(N)
+)
+alias awklibpaths='echo ${(F)awklibpath}'
+
+#;
+
 #: pnpm
 alias pn=pnpm
-export PATH="$PATH:$HOME/dev/.pnpm-bin"
+path=( $path "$HOME/dev/.pnpm-bin"(N) )
 #;
 #: perl
 export PERL_CPANM_HOME="$XDG_CACHE_HOME"/cpanm
@@ -36,7 +76,7 @@ export PERL_CPANM_HOME="$XDG_CACHE_HOME"/cpanm
 #: cargo
 export CARGO_HOME="$XDG_DATA_HOME"/cargo
 [[ -s "$CARGO_HOME/env" ]] && source "$CARGO_HOME/env" # about 2ms
-export "PATH=$PATH:$CARGO_HOME/bin"
+path=( $path $CARGO_HOME/bin(N) )
 
 #;
 #: ruby
@@ -79,7 +119,7 @@ source /opt/homebrew/opt/chruby/share/chruby/auto.sh
 #: java & scala
 
 #coursier install directory
-export PATH="$PATH:/Users/erik/Library/Application Support/Coursier/bin"
+path=( $path "$HOME/Library/Application Support/Coursier/bin"(N) )
 
 # coursier-installed JVM
 # export JAVA_HOME="/Users/erik/Library/Caches/Coursier/arc/https/github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u292-b10/OpenJDK8U-jdk_x64_mac_hotspot_8u292b10.tar.gz/jdk8u292-b10/Contents/Home"
@@ -93,7 +133,8 @@ export JAVA_HOME="/opt/homebrew/Cellar/openjdk/18.0.1/libexec/openjdk.jdk/Conten
 export GOPATH="$XDG_DATA_HOME"/go
 # export GOROOT=/opt/homebrew/bin/
 export GOROOT=$(brew --prefix go)/libexec
-export PATH=$PATH:$GOPATH/bin
+path=( $path "$GOPATH/bin"(N) )
+
 
 #;
 #: scala
@@ -105,4 +146,6 @@ alias sbt="sbt -ivy \"$XDG_DATA_HOME/ivy2\" -sbt-dir \"$XDG_DATA_HOME/sbt\""
 
 #;;
 #;;;
+
+
 

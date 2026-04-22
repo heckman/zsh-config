@@ -2,8 +2,6 @@
 #%% Utilities
 #:: Utilites
 
-#:
-#;
 
 #: wine
 export WINEPREFIX="$XDG_DATA_HOME"/wine
@@ -37,59 +35,78 @@ if (( $+commands[info] )); then
 	alias infopaths="info --debug=2 --output=/dev/null |& awk -F'info: adding | to INFOPATH' 'NF==3{print \$2}'"
 fi
 
-#;
-#: gawk
 
-if (( $+commands[gawk] )); then
-	# export -T creates a "tied" pair
-	# export -U makes sure it's unique?
-	export -UT AWKPATH awkpath
-	awkpath=(
-		.
-		~/.local/share/awk(N)
-		/opt/homebrew/share/awk(N)
-		/usr/local/share/awk(N)
-		/usr/share/awk(N)
-	)
-	alias awkpaths='echo ${(F)awkpath}'
-fi
 
 #;
 #: ffzf
 
-if (( $+commands[fzf] )) && [[ $- == *i* ]]; then
+if (( $+commands[fzf] )) && [[ $- == *i* && -t 1 ]]
+then
 	source "/opt/homebrew/opt/fzf/shell/completion.zsh" 2> /dev/null
 	source "/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
 fi
 
-# these also apply to command completeions, so don't bind enter here:
-# export FZF_DEFAULT_OPTS="--bind 'enter:become(open {})' --preview='ctpv {}'"
-# export FZF_DEFAULT_OPTS="--preview='ctpv {}'"
+# export FZF_TMUX=0  # default: 0
+# export FZF_TMUX_OPTS='-d 40%'  # default: '-d 40%'
+# export FZF_COMPLETION_OPTS=''  # default: empty
+
+export FZF_COMPLETION_TRIGGER='..'  # default: '**'
+
+export FZF_DEFAULT_OPTS="
+	--style full
+	--prompt '∷ '
+	--pointer '▶'
+"
 export FZF_COMPLETION_DIR_COMMANDS="cd pushd rmdir tree"
 export FZF_DEFAULT_COMMAND="fd"
-# export FZF_CTRL_T_COMMAND="fd --type=f"
-export FZF_ALT_C_COMMAND="fd --follow --type=d"
+export FZF_ALT_C_COMMAND="fd --type directory --follow"
+export FZF_ALT_C_OPTS="
+	--preview 'tree -C {}'
+	--height 100%
+"
 
-#   _fzf_compgen_path() {
-#     echo "$1"
-#     command find -L "$1" \
-#       -name .git -prune -o -name .hg -prune -o -name .svn -prune -o \( -type d -o -type f -o -type l \) \
-#       -a -not -path "$1" -print 2> /dev/null | sed 's@^\./@@'
-#   }
-#
-#   _fzf_compgen_dir() {
-#     command find -L "$1" \
-#       -name .git -prune -o -name .hg -prune -o -name .svn -prune -o -type d \
-#       -a -not -path "$1" -print 2> /dev/null | sed 's@^\./@@'
-#   }
-_fzf_compgen_path() { fd --type file --type directory --type symlink -- "$1" ; }
-_fzf_compgen_dir() { fd --type directory -- "$1" ; }
+export FZF_CTRL_T_COMMAND="fd --type=file --follow"
+export FZF_CTRL_T_OPTS="
+	--bind 'ctrl-o:execute(open {})'
+	--bind 'alt-enter:become(open {})'
+	--preview 'ctpv {} \$FZF_PREVIEW_COLUMNS \$FZF_PREVIEW_LINES'
+	--bind 'ctrl-/:change-preview-window(down|hidden|)'
+	--height 100%
+"
+# --layout reverse \
+# --border horizontal \
+# --border-label='select file' \
+# --preview-window=border-block \
+# --marker '⇒' \
+# --separator '—' \
+# --scrollbar '│' \
+# --info right \
+# "
+
+
+# Use fd (https://github.com/sharkdp/fd) for listing path candidates.
+# - The first argument to the function ($1) is the base path to start traversal
+# - See the source code (completion.{bash,zsh}) for the details.
+_fzf_compgen_path() {
+	fd --hidden --follow --exclude ".git" . "$1"
+}
+
+# Use fd to generate the list for directory completion
+_fzf_compgen_dir() {
+	fd --type directory --hidden --follow --exclude ".git" . "$1"
+}
 
 #;
 #: direnv
-eval "$(direnv hook zsh)"
+eval "$(direnv hook zsh | sed 's/^_direnv_hook()/__direnv_hook()/' )"
+# disable direnv for certain directories
+_direnv_hook() {
+	case "$PWD" in
+	/Users/erik/Cloud/*) ;;
+	*) __direnv_hook "$@" ;;
+	esac
+}
 #;
-#;;
 
 
 #% Core
@@ -125,14 +142,11 @@ alias shadow='figlet -f ANSI\ shadow'
 alias sha='openssl sha1'
 alias sha1='openssl sha1'
 #%
-#% ls
-# alias lss='/bin/ls'
-# alias lsg='ls -a1 | rg -i'
-# alias ls1='ls -a1 | rg -v "^\.\.?$"'
-# alias lsp='ls -a1 | rg -v "^\.\.?$" | sed "s#^#$PWD/#"'
-# alias ls.='lsl -d .*'
-
+#% ls, lsd
+alias lb='/bin/ls'
+alias lc='/bin/ls'
 alias lsc='/bin/ls'
+
 
 alias lsa='ls -A'
 alias lsl='ls -l'
@@ -143,32 +157,54 @@ alias lsp='ls -A1 | sed "s#^#$PWD/#"'
 alias ls.='ls -ld .*'
 alias ls1='ls -A1'
 
-alias l='lsal'
-alias lb='/bin/ls'
-alias lc='/bin/ls'
-alias la='lsa'
-alias ll='lsl'
-alias lal='lsal'
-alias lla='lsla'
-alias lg='lsg'
-alias lp='lsp'
-alias l.='ls.'
-
 if ls --version |& head -1 | grep -q lsd; then
-	alias lt='ls --tree'
 	alias lst='ls --tree'
-	alias ltd='ls -d --tree'
 	alias lstd='ls -d --tree'
-	alias ldt='ls -d --tree'
 	alias lsdt='ls -d --tree'
 else
-	alias lt='tree'
 	alias lst='tree'
-	alias ltd='tree -d'
 	alias lstd='tree -d'
-	alias ldt='tree -d'
 	alias lsdt='tree -d'
 fi
+
+# alias l='ls'
+# alias la='lsa'
+# alias ll='lsl'
+# alias lal='lsal'
+# alias lla='lsal'
+# alias lg='lsg'
+# alias lp='lsp'
+# alias l.='ls.'
+# alias l1='ls1'
+# alias lt='lst'
+# alias ldt='lsdt'
+# alias lstd='lstd'
+
+#%
+#% eza/exa
+# replaces ls aliases
+
+alias ll='eza --long --classify always --hyperlink --no-quotes --time-style=long-iso --show-symlinks'
+alias llaa='ll --all'
+alias lla='llaa --ignore-glob=".DS_Store|.AppleDouble*"'
+alias lal=lla
+alias laal=llaa
+
+alias l='ll --time-style=relative --no-user --no-permissions'
+alias laa='l --all'
+alias la='laa --ignore-glob=".DS_Store|.AppleDouble"'
+
+alias lg='laa --git'
+
+alias l1='eza --oneline --no-quotes --no-symlinks'
+# alias l='eza --oneline --no-quotes --show-symlinks --classify always --hyperlink'
+
+alias lrt='l --sort time'
+alias lt='l --sort age'
+alias llrt='ll --sort time'
+alias llt='ll --sort age'
+
+
 #%
 #% git
 # gs klobbers ghostscript--so don't use it

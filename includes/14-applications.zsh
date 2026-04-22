@@ -37,7 +37,10 @@ alias c.z='code $ZDOTDIR/*.code-workspace'
 #;
 
 #: iTerm
-test -e "${ZDOTDIR}/.iterm2_shell_integration.zsh" && source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
+if [[ "$TERM_PROGRAM" == "iTerm.app" && -e "${ZDOTDIR}/.iterm2_shell_integration.zsh" ]]
+then
+	source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
+fi
 
 function iterm() {
 	if [[ -z $1 ]]; then

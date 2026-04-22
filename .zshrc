@@ -3,13 +3,14 @@
 # most of the included files were based on examples in this repository
 # so is this:
 
-() {
+
+(){
   # set variables here that will be used by the included scripts
   # local foo_path=~/.config/foo
   local file=
   for file in $ZDOTDIR/includes/<->*-*.zsh(n); do # <-> matches any number
-    # echo $file
+    # print $file
     source $file
   done
-} "$@"
+}
 

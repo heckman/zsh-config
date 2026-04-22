@@ -40,10 +40,14 @@ _hash_dir   p    ~/Pictures    XDG_PICTURES_DIR
 _hash_dir   v    ~/Movies      XDG_VIDEOS_DIR
 #;
 
-#: Other standardish dirs
+#: Other dirs other machines might share
 _hash_dir   z     "$ZDOTDIR"
 _hash_dir   local ~/.local
-_hash_dir   bin   ~/.local/bin
+_hash_dir   bin   ${XDG_DATA_HOME}/bin
+_hash_dir   lua   ${XDG_DATA_HOME}/lua
+_hash_dir   awk   ${XDG_DATA_HOME}/awk
+_hash_dir   hs    ${XDG_CONFIG_HOME}/hammerspoon
+
 #;
 
 #: Custom dirs for hobo
@@ -59,7 +63,22 @@ _hash_dir   sb   ~/Sandbox
 _hash_dir   c    ~/Chitbox
 _hash_dir   w    ~/Drawer
 _hash_dir   L    ~/Personal/finances/Ledger
+
 #;
+
+#: Some frequently used dirs
+_hash_dir   awk  ~/.local/share/awk
+#;
+
+#: Custom dirs on fogo
+_hash_dir   movies "/Volumes/admin/Shows/Movies"                MOVIES_DIR
+_hash_dir   tv     "/Volumes/admin/Shows/TV"                    TV_DIR
+_hash_dir   onair  "/Volumes/admin/Shows/TV currently airing"   ONAIR_DIR
+#;
+
+
+
+
 #: Shortcuts to current project directories on hobo
 #
 

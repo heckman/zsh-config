@@ -4,6 +4,11 @@
 # Environment variables
 #
 
+#% locale
+export LANG="en_CA.UTF-8"
+export LC_ALL="en_CA.UTF-8"
+#%
+
 #% homebrew
 export HOMEBREW_PREFIX="/opt/homebrew";
 export HOMEBREW_CELLAR="/opt/homebrew/Cellar";

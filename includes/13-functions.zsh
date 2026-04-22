@@ -1,4 +1,6 @@
 
+
+
 # from https://blog.mattclemente.com/2020/06/26/oh-my-zsh-slow-to-load/#how-to-test-your-shell-load-time
 timezsh() {
 	shell=${1-$SHELL}
@@ -105,7 +107,7 @@ function peek(){
 }
 
 function created() {
-	date -r "$(stat -f%B "$1")" +%Y-%m-%dT%H:%M:%S%z
+	stat -f'%SB' -t'%Y%m%dT%H%M%S%z' "$1" | tee >(pbcopy)
 }
 
 function oldest() {
@@ -123,11 +125,7 @@ function diff-image-dirs () {
 
 # to url-encode strings
 function urlencode () {
-	python3 <(echo '
-import sys, urllib.parse
-for arg in sys.argv[1:]:
-	print(urllib.parse.quote(arg))
-') "$@"
+	jq -sRr "@uri" <<< "$@"
 }
 
 
@@ -197,4 +195,15 @@ function cp_modified(){ local from="$1"; to="$2"
 function cp_timestamps(){ local from="$1"; to="$2"
 	cp_created "$1" "$2"
 	cp_modified "$1" "$2"
+}
+
+# grep the environment
+function envgrep(){ envg "$@"; }
+function envg(){
+	gawk 'BEGIN{for(e in ENVIRON)print(e)}' |
+	grep -E "$@" |
+	gawk -ljson '
+		   { v[$0]=ENVIRON[$0] }
+		END{ if (length(v)) print json::to_json(v) }' |
+	jq -S
 }

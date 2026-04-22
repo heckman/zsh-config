@@ -142,7 +142,7 @@ set-icon(){ local target="$1" icon="$2"
         fd -1 "^$2\.icns$" "$icon_dir" | grep . ||
         fd -1 "^$2\." "$icon_dir" | grep . ||
         fd -1 "^$2" "$icon_dir" | grep . ||
-        fd -1 "$2" "$icon_dir" | grep .
+        fd -1 "$2" "$icon_dir" | grep . ||
         fd --follow -1 "^$2\.icns$" "$icon_dir" | grep . ||
         fd --follow -1 "^$2\." "$icon_dir" | grep . ||
         fd --follow -1 "^$2" "$icon_dir" | grep . ||

@@ -12,12 +12,22 @@
 alias ag='alias | grep -E'
 
 # {{{ count
-alias -g C='| wc -l'
+alias -g CL='| wc -l'
 #}}}
+# {{{ copy to clipboard as well as print to stdout
+alias -g C='| tee >(pbcopy)'
+#}}}
+
 # {{{ fmt
 # format text too specified length
 alias -g F=' | fmt -'
 #}}}
+
+# {{{ json
+# run through jq to pretty print json
+alias -g J='| jq'
+#}}}
+
 # {{{ grep
 # `grep` is aliased elsewhere to our favourite flavour
 # and the alias seems to be applied within the global alias
@@ -91,6 +101,8 @@ alias -g X0G='| xargs -0 grep'
 # alias -g R=' > /c/aaa/tee.txt '
 # alias -g VM=/var/log/messages
 #}}}
+
+alias -g P='echo ${PWD:t}' # tail of pwd
 
 #}}}
 

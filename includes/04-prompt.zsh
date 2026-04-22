@@ -1,4 +1,3 @@
-
 export PROMPT=' %1~ %# ' # let iterm integration do the fancy stuff
 
 if [ $ITERM_SESSION_ID ]; then

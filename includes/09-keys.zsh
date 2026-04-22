@@ -1,4 +1,6 @@
 
+if [[ -o zle ]]
+then
 
 bindkey \^U backward-kill-line # as in bash
 
@@ -57,3 +59,5 @@ bindkey '^[v' describe-key-briefly
     LBUFFER="sudo $LBUFFER"   # Use $LBUFFER to preserve cursor position.
   }
 } .sudo
+
+fi
