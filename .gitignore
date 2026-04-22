@@ -8,5 +8,4 @@
 /.zcompcache
 
 /plugins/**
-!/plugins/pz
 .worktrees/
