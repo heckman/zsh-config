@@ -14,6 +14,8 @@ path=( # (N): null if file doesn't exist
   /opt/homebrew/lib/ruby/gems/3.1.0/bin(N)
   /opt/local/bin(N) # macports
   /opt/local/sbin(N) # macports
+  /usr/local/bin(N) # homebrew on intel mac
+  /usr/local/sbin(N) # homebrew on intel mac
   $path
 )
 alias paths='echo ${(F)path}'
