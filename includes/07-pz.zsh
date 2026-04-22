@@ -5,7 +5,9 @@
 # setup pz
 PZ_PLUGIN_HOME="${ZDOTDIR:-~/.config/zsh}/plugins"
 [[ -d $PZ_PLUGIN_HOME/pz ]] ||
-  git clone https://github.com/mattmc3/pz.git $PZ_PLUGIN_HOME/pz
+	git clone --single-branch --branch pz \
+		https://github.com/mattmc3/antidote.git \
+		$PZ_PLUGIN_HOME/pz
 source $PZ_PLUGIN_HOME/pz/pz.zsh
 
 # set any plugin options
