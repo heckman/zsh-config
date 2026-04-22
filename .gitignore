@@ -1,1 +1,8 @@
-.zsh_history
+*.zwc
+
+/.zsh_sessions
+/.zsh_history
+/.zcompdump*
+/.zcompcache
+
+/plugins/**
