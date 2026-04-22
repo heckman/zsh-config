@@ -38,7 +38,7 @@ fi
 
 
 #;
-#: ffzf
+#: fzf
 
 if (( $+commands[fzf] )) && [[ $- == *i* && -t 1 ]]
 then
