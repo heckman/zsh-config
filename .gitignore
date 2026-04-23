@@ -7,5 +7,6 @@
 /.zcompdump*
 /.zcompcache
 
-/plugins/**
+/plugins
 .worktrees/
+
