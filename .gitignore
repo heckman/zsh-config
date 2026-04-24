@@ -1,0 +1,13 @@
+*.zwc
+
+.cache*
+
+/.zsh_sessions
+/.zsh_history
+/.zcompdump*
+/.zcompcache
+/.zcalc_history
+
+/plugins
+.worktrees/
+
