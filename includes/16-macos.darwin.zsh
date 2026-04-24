@@ -6,6 +6,22 @@
 
 
 
+alias plb=/usr/libexec/PlistBuddy
+
+# print the bundle identifier of the specified application
+function bundle-id(){
+	local plist="/Applications/$1.app/Contents/Info.plist"
+	if [[ -f "$plist" ]]; then
+		/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist"
+	else
+		echo "No application called '$1'" >&2
+	fi
+}
+
+
+alias webloc2url='/usr/libexec/PlistBuddy -c "Print URL"'
+
+
 # display the items that can run in the backgound
 # filtered by developer
 alias background-developer='sudo sfltool dumpbtm | awk '"'"'/^ *Name/{printf substr($0,23)}/^ *Developer Name/{print " (",substr($0,24),")"}'"'"' | sort -u GI'

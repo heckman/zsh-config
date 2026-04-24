@@ -109,11 +109,13 @@ export BUNDLE_USER_PLUGIN="$XDG_DATA_HOME"/bundle
 
 #;
 #: chruby
-
+if [[ -v HOMEBREW_PREFIX ]]
+then
 # Ruby environment tool
-source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
+source $HOMEBREW_PREFIX/opt/chruby/share/chruby/chruby.sh
 # To enable auto-switching of Rubies specified by .ruby-version files
-source /opt/homebrew/opt/chruby/share/chruby/auto.sh
+source $HOMEBREW_PREFIX/opt/chruby/share/chruby/auto.sh
+fi
 
 #;
 #: java & scala
@@ -125,14 +127,16 @@ path=( $path "$HOME/Library/Application Support/Coursier/bin"(N) )
 # export JAVA_HOME="/Users/erik/Library/Caches/Coursier/arc/https/github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u292-b10/OpenJDK8U-jdk_x64_mac_hotspot_8u292b10.tar.gz/jdk8u292-b10/Contents/Home"
 
 # homebrew-installed JVM
-export JAVA_HOME="/opt/homebrew/Cellar/openjdk/18.0.1/libexec/openjdk.jdk/Contents/Home"
+[[ -v HOMEBREW_PREFIX ]] &&
+	export JAVA_HOME="$HOMEBREW_PREFIX/Cellar/openjdk/18.0.1/libexec/openjdk.jdk/Contents/Home"
 
 #;
 #: golang
 
 export GOPATH="$XDG_DATA_HOME"/go
 # export GOROOT=/opt/homebrew/bin/
-export GOROOT=$(brew --prefix go)/libexec
+[[ -v HOMEBREW_PREFIX ]] &&
+	export GOROOT="$HOMEBREW_PREFIX/opt/go/libexec"
 path=( $path "$GOPATH/bin"(N) )
 
 

@@ -10,11 +10,17 @@ export LC_ALL="en_CA.UTF-8"
 #%
 
 #% homebrew
-export HOMEBREW_PREFIX="/opt/homebrew";
-export HOMEBREW_CELLAR="/opt/homebrew/Cellar";
-export HOMEBREW_REPOSITORY="/opt/homebrew";
-#%
-
+if [[ -d "/opt/homebrew" ]]
+then
+	export HOMEBREW_PREFIX="/opt/homebrew";
+	export HOMEBREW_CELLAR="/opt/homebrew/Cellar";
+	export HOMEBREW_REPOSITORY="/opt/homebrew";
+elif [[ -d "/usr/local/Homebrew" ]]
+then
+	export HOMEBREW_PREFIX="/usr/local";
+	export HOMEBREW_CELLAR="/usr/local/Cellar";
+	export HOMEBREW_REPOSITORY="/usr/local/Homebrew";
+fi
 
 
 # ## set an environment variable for each file in a directory
@@ -49,10 +55,9 @@ export PAGER='less'
 
 
 #% editor
-if [[ -n "$SSH_CONNECTION" ]]; then
-	export EDITOR='vim'
-else
-	export EDITOR='code'
+if [[ -z ${SSH_CONNECTION-} ]] && [[ $OSTYPE == 'darwin' ]]
+then export EDITOR='code'
+else export EDITOR='vim'
 fi
 export VISUAL=$EDITOR
 #%

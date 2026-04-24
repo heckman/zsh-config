@@ -7,17 +7,6 @@ timezsh() {
 	for i in $(seq 1 10); do /usr/bin/time $shell -i -c exit; done
 }
 
-alias plb=/usr/libexec/PlistBuddy
-
-# print the bundle identifier of the specified application
-function bundle-id(){
-	local plist="/Applications/$1.app/Contents/Info.plist"
-	if [[ -f "$plist" ]]; then
-		/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist"
-	else
-		echo "No application called '$1'" >&2
-	fi
-}
 
 # Requires: enscript (1.6.6), ps2pdf (ghostscript 9.26)
 #
@@ -32,8 +21,6 @@ function canonicalize ()
 {
 perl -MCwd -e 'print Cwd::realpath($ARGV[0]) . "\n"' "${1-.}"
 }
-
-alias webloc2url='/usr/libexec/PlistBuddy -c "Print URL"'
 
 # prints the yaml frontmatter from a markdown file
 #
@@ -57,14 +44,10 @@ function booklet()
 		-- "$source"
 }
 
-
-function checksha256()
-{
-# known key should be on the clipboard
-	local file="$1"
-	diff -s <(echo "$(/usr/local/bin/clipboard)  $file") <(shasum -a 256 "$1")
+# check checksum of file against what's on the clipboard
+function checksha256() { local file="$1"
+	sha256sum -c - <<<"$(pbpaste)  $file"
 }
-
 
 function gpg-lookup()
 {

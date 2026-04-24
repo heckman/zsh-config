@@ -113,35 +113,35 @@ function m(){
 #;
 #;;
 
-function tab() {
-	case "$(frontmost-app)" in
-	iTerm2) osascript <<EOF
-		tell application "iTerm2"
-			tell current session of first window
-				set newSession to (split vertically with same profile)
-				tell newSession
-					write text "${command}"
-					select
-				end tell
-			end tell
-		end tell
-EOF
-		;;
-	*) echo "New tab function only works in iTerm.">&2
-		;;
-	esac
-}
+# function tab() { local cmd=$1
+# 	case "$(frontmost-app)" in
+# 	iTerm2) osascript <<EOF
+# 		tell application "iTerm2"
+# 			tell current session of first window
+# 				set newSession to (split vertically with same profile)
+# 				tell newSession
+# 					write text "${cmd}"
+# 					select
+# 				end tell
+# 			end tell
+# 		end tell
+# EOF
+# 		;;
+# 	*) echo "New tab function only works in iTerm.">&2
+# 		;;
+# 	esac
+# }
 #;
 
 #: joplin
 
-function jp(){
-	local token="$JOPLIN_API_TOKEN"
-	local port=41184
-	local delim
-	if grep -q '\?' <<< "$1"; then delim='&'; else delim='?'; fi
-	curl -s "http://localhost:${port}/$1${delim}token=${token}"
-}
+# function jp(){
+# 	local token="$JOPLIN_API_TOKEN"
+# 	local port=41184
+# 	local delim
+# 	if grep -q '\?' <<< "$1"; then delim='&'; else delim='?'; fi
+# 	curl -s "http://localhost:${port}/$1${delim}token=${token}"
+# }
 
 #;
 
@@ -161,19 +161,4 @@ export HLEDGER_DIR=/Users/erik/Personal/finances/Ledger
 # use the bash comepletions because the zsh ones I found suck
 # . /opt/homebrew/etc/bash_completion.d/hledger
 
-#;
-
-#: android
-export ANDROID_USER_HOME="$XDG_DATA_HOME"/android
-alias adb="HOME=\"$ANDROID_USER_HOME\" adb"
-
-#;
-
-#: docker
-export DOCKER_CONFIG="$XDG_CONFIG_HOME"/docker
-#;
-
-#: tensorflow
-# previously used the default: ~/.keras
-export KERAS_HOME="$XDG_CONFIG_HOME"/keras
 #;

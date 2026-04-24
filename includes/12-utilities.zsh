@@ -36,14 +36,38 @@ if (( $+commands[info] )); then
 fi
 
 
+#;
+#: gawk
+
+if (( $+commands[gawk] )); then
+	# export -T creates a "tied" pair
+	# export -U makes sure it's unique?
+	export -UT AWKPATH awkpath
+	awkpath=(
+		.
+		~/.local/share/awk(N)
+		/opt/homebrew/share/awk(N)
+		/usr/local/share/awk(N)
+		/usr/share/awk(N)
+	)
+	alias awkpaths='echo ${(F)awkpath}'
+fi
+
 
 #;
 #: fzf
 
 if (( $+commands[fzf] )) && [[ $- == *i* && -t 1 ]]
 then
-	source "/opt/homebrew/opt/fzf/shell/completion.zsh" 2> /dev/null
-	source "/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
+	for base_dir (
+		/opt/homebrew/opt/fzf(N)
+		/usr/local/opt/fzf(N)
+		/usr/share/fzf(N)
+	) {
+		source "$base_dir/shell/completion.zsh" 2> /dev/null
+		source "$base_dir/shell/key-bindings.zsh" 2> /dev/null
+		break
+	}
 fi
 
 # export FZF_TMUX=0  # default: 0
@@ -132,8 +156,8 @@ alias ls='ls -G'
 (( $+commands[inkscape] )) && alias svg2pdf='inkscape --export-type=pdf'
 #%
 #% MySql
-alias mysql='/usr/local/mysql/bin/mysql -u root -p'
-alias mysqlv='/usr/local/mysql/bin/mysql -u root -p --comments --force -vvv'
+# alias mysql='/usr/local/mysql/bin/mysql -u root -p'
+# alias mysqlv='/usr/local/mysql/bin/mysql -u root -p --comments --force -vvv'
 #%
 #% Miscellaneous
 alias shadow='figlet -f ANSI\ shadow'
@@ -143,29 +167,29 @@ alias sha='openssl sha1'
 alias sha1='openssl sha1'
 #%
 #% ls, lsd
-alias lb='/bin/ls'
-alias lc='/bin/ls'
-alias lsc='/bin/ls'
+# alias lb='/bin/ls'
+# alias lc='/bin/ls'
+# alias lsc='/bin/ls'
 
 
-alias lsa='ls -A'
-alias lsl='ls -l'
-alias lsal='ls -Al'
-alias lsla='ls -Al'
-alias lsg='ls -a1 | grep -i'
-alias lsp='ls -A1 | sed "s#^#$PWD/#"'
-alias ls.='ls -ld .*'
-alias ls1='ls -A1'
+# alias lsa='ls -A'
+# alias lsl='ls -l'
+# alias lsal='ls -Al'
+# alias lsla='ls -Al'
+# alias lsg='ls -a1 | grep -i'
+# alias lsp='ls -A1 | sed "s#^#$PWD/#"'
+# alias ls.='ls -ld .*'
+# alias ls1='ls -A1'
 
-if ls --version |& head -1 | grep -q lsd; then
-	alias lst='ls --tree'
-	alias lstd='ls -d --tree'
-	alias lsdt='ls -d --tree'
-else
-	alias lst='tree'
-	alias lstd='tree -d'
-	alias lsdt='tree -d'
-fi
+# if ls --version |& head -1 | grep -q lsd; then
+# 	alias lst='ls --tree'
+# 	alias lstd='ls -d --tree'
+# 	alias lsdt='ls -d --tree'
+# else
+# 	alias lst='tree'
+# 	alias lstd='tree -d'
+# 	alias lsdt='tree -d'
+# fi
 
 # alias l='ls'
 # alias la='lsa'
@@ -255,3 +279,18 @@ alias jaxi='echo "COPY/PASTE:"; echo "ObjC.import(\"stdlib\")"; echo "var app = 
 #%
 
 
+
+#: android
+export ANDROID_USER_HOME="$XDG_DATA_HOME"/android
+alias adb="HOME=\"$ANDROID_USER_HOME\" adb"
+
+#;
+
+#: docker
+export DOCKER_CONFIG="$XDG_CONFIG_HOME"/docker
+#;
+
+#: tensorflow
+# previously used the default: ~/.keras
+export KERAS_HOME="$XDG_CONFIG_HOME"/keras
+#;

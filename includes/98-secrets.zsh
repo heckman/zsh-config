@@ -4,7 +4,7 @@
 # accidentally committed to the repository
 
 #: API tokens
-source "$HOME/.ssh/tokens"
+[[ -r "$HOME/.ssh/tokens" ]] && source "$HOME/.ssh/tokens"
 #;
 
 #;;;

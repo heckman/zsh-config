@@ -24,7 +24,8 @@ pz source zsh-users/zsh-syntax-highlighting
 # pz source ohmyzsh/ohmyzsh plugins/command-not-found # seems to work without the plugin?
 pz source ohmyzsh/ohmyzsh plugins/extract
 pz source ohmyzsh/ohmyzsh plugins/git
-pz source ohmyzsh/ohmyzsh plugins/macos
+[[ $OSTYPE == 'darwin'* ]] &&
+	pz source ohmyzsh/ohmyzsh plugins/macos
 
 
 # set your prompt
