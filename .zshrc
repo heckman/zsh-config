@@ -105,3 +105,15 @@ z4h init || return
 # Set shell options: http://zsh.sourceforge.net/Doc/Release/Options.html.
 # setopt glob_dots     # no special treatment for file names with a leading dot
 # setopt no_auto_menu  # require an extra TAB press to open the completion menu
+
+() {
+	typeset file=
+	# <-> matches any number and (n) sorts numerically
+	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) )
+		# files must start with a number
+		# if a file hase more than one extension
+		# this first one must match HOST or OSTYPE
+		case ${file:r:e} {
+			''|$OSTYPE|$HOST) z4h source $file;;
+		}
+} "$@"
