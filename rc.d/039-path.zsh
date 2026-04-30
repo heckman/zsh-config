@@ -96,8 +96,8 @@
 
 		/usr/local/bin(/N)  # homebrew (intel) & manually installed
 		/usr/local/sbin(/N) # homebrew (intel) & manually installed
-		## z4h adds paths to homebrew and macport bin/sbin dirs
-		## if we abandon it, we'll need to add these:
+		## if we abandon z4h, we'll need to add these,
+		## but for now z4h includes them for us:
 		# /opt/homebrew/bin(/N) # homebrew (apple silicon)
 		# /opt/homebrew/sbin(/N) # homebrew (apple silicon)
 		# /opt/local/bin(/N) # macports
