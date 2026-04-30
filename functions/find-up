@@ -1,0 +1,6 @@
+( # subshell to preserve $PWD
+	while [[ $PWD != / ]] ; do
+		find "$PWD"/ -maxdepth 0 "$@"
+		cd ..
+	done
+)

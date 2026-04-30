@@ -1,0 +1,8 @@
+#!/bin/zsh
+
+# print all configured hosts from specified ssh config files
+# falling back to a sensible default
+
+(( ${+1} )) || set -- ~/.ssh/config
+
+awk '/^Host [a-zA-Z]/{print $2}' $@ | sort

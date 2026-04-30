@@ -1,0 +1,17 @@
+#!/bin/zsh (function)
+
+# overloads
+
+# Print all aliases and functions that overlap with
+# functions, commands, and builtins
+
+local name
+for name in ${(ouik):-${(@k)aliases} ${(@k)functions[(I)[^_]*]}}
+do whence -av -- $name |
+	awk '
+                NR==1{L1="\033[1;32m"$0"\033[0m"}
+                NR==2{print L1; print}
+                NR>2{print}
+                END{if (NR>1) print "" }
+        '
+done

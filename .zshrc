@@ -51,13 +51,24 @@ zstyle ':z4h:ssh:*'                   enable 'no'
 # This doesn't do anything apart from cloning the repository and keeping it
 # up-to-date. Cloned files can be used after `z4h init`. This is just an
 # example. If you don't plan to use Oh My Zsh, delete this line.
-# z4h install ohmyzsh/ohmyzsh || return
+z4h install ohmyzsh/ohmyzsh || return
+
+# fpath needs to be set before `z4h init`
+# inlcude some likely priority locations
+fpath=(
+	$ZDOTDIR/functions(N)  # personal functions (all autoloaded)
+	$ZDOTDIR/completions(N) # completions for personal functions
+	~/.local/share/zsh/site-functions(N)
+	$fpath
+)
+
 
 # Install or update core components (fzf, zsh-autosuggestions, etc.) and
 # initialize Zsh. After this point console I/O is unavailable until Zsh
 # is fully initialized. Everything that requires user interaction or can
 # perform network I/O must be done above. Everything else is best done below.
 z4h init || return
+
 
 ### Example code follows
 
@@ -73,9 +84,20 @@ z4h init || return
 
 # Use additional Git repositories pulled in with `z4h install`.
 #
-# This is just an example that you should delete. It does nothing useful.
+# Examples:
 # z4h source ohmyzsh/ohmyzsh/lib/diagnostics.zsh  # source an individual file
 # z4h load   ohmyzsh/ohmyzsh/plugins/emoji-clock  # load a plugin
+
+z4h load ohmyzsh/ohmyzsh/plugins/extract
+z4h load ohmyzsh/ohmyzsh/plugins/git
+[[ $OSTYPE == 'darwin'* ]] && z4h load ohmyzsh/ohmyzsh/plugins/macos
+
+# Four more that I normally use, which z4h loads automatically
+#   zsh-users/zsh-autosuggestions
+#   zsh-users/zsh-history-substring-search
+#   zsh-users/zsh-completions
+#   zsh-users/zsh-syntax-highlighting
+
 
 # Define key bindings.
 # z4h bindkey undo Ctrl+/    Shift+Tab    # undo the last command line change
@@ -106,14 +128,31 @@ z4h init || return
 # setopt glob_dots     # no special treatment for file names with a leading dot
 # setopt no_auto_menu  # require an extra TAB press to open the completion menu
 
+setopt extended_glob
+
+# autoload my personal functions
+autoload -Uz $ZDOTDIR/functions/^_*(.:t) #! requires extended_glob
+
 () {
-	typeset file=
+	local ostype=${OSTYPE%%[0-9]*} # remove version
+	local file=
 	# <-> matches any number and (n) sorts numerically
-	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) )
+	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) ) #! requires extended_glob
 		# files must start with a number
 		# if a file hase more than one extension
-		# this first one must match HOST or OSTYPE
+		# the first one must match HOST or OSTYPE
 		case ${file:r:e} {
-			''|$OSTYPE|$HOST) z4h source $file;;
+			# can't use z4h source here because
+			# it seems to encapsulate each file
+			# such that variables defined in one
+			# are not available in the next
+			''|$ostype|$HOST) source $file;;
 		}
 } "$@"
+
+z4h source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
+
+
+# unauthorized additons to this file will be ignored
+return
+

@@ -1,0 +1,32 @@
+#!/bin/zsh (for the parsers)
+# zsh function
+
+
+# m -- open man page via x-man-page:
+
+
+local usage='Usage: m [section] manpage
+       m manpage.section
+
+Opens a man page using the x-man-page schema,
+after first ensuring the page exists.'
+
+# IT DOES NOT USE THE STANDARD x-man-page:// schema definition.
+#
+# Rather than /page or /section/page, it sends the absolute path
+# to the manfile as the path of the url.
+
+case $# {
+
+# a single argument can specify the section after a .
+1) [[ $1 == *.* ]] && set -- ${1##*.} ${1%%.*} ;&
+
+# this sends /page or /section/page as the url path as per the spec
+# 2) man -w $1 $2 >/dev/null && open "x-man-page://${1}${2+/$2}";;
+
+# this sends the absolute path to the man page as the url path
+2) (){ ! ((?)) && open x-man-page://$1 } $(man -w $1 $2);;
+
+*) print "$usage" >&2 ; return 2;;
+
+}

@@ -1,0 +1,52 @@
+#!/bin/zsh (for the parsers)
+# zsh function
+
+
+# x-man -- handle an x-man-page request
+
+# Sets the terminal title indicating the man page title,
+# its section, and the root of the man tree it is located in.
+# Then it runs man(1) to open the page.
+
+# usage: x-man  x-man-page://<SECTION>/<MANPAGE>
+#        x-man  x-man-page://<MANPAGE>
+#        x-man  <SECTION>/<MANPAGE>
+#        x-man  <MANPAGE>
+#
+#        x-man  x-man-page://<ABSOLUTE_PATH_TO_MANPAGE>
+#        x-man  <ABSOLUTE_PATH_TO_MANPAGE>
+#
+# If not provided the absolute path to the man page,
+# The MANPATH will be read from ~/.manpath, if it exists.
+#
+
+
+setopt local_options extended_glob
+
+# for some reason iTerm2 only includes one / after the schema in the URL
+# so don't count on their being two as there aught to be.
+local url_path=${1##x-man-page:/#}
+local filename=/${url_path##/#}
+
+if ! [[ -f $filename ]]
+then
+	# use a cached manpath if one is available
+	# local cached_manpath
+	# cached_manpath=$(<~/.manpath) 2>/dev/null || cached_manpath=$MANPATH
+
+	filename="$(
+		/usr/bin/man -w -M $(
+			<~/.manpath || print $MANPATH 2>/dev/null
+		) ${${(@s:/:)url_path}:#}
+	)"
+	# local filename="$(/usr/bin/man -w  ${${(@s:/:)${1##x-man-page:/#}}:#})"
+fi
+
+# For a title like "rg(1)   opt.homebrew"
+local page="${filename:t:r}"
+local section="${filename:t:e}"
+local root="${${${${filename%%/man*}%/share}//\//.}#.}"
+
+printf "\033]0;%s\007" "$page($section)   $root"
+/usr/bin/man $filename
+
