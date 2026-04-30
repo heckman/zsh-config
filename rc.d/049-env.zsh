@@ -23,6 +23,16 @@ export VISUAL=$EDITOR
 
 
 
+#: history -- handled internally by z4h
+# HISTFILE=$ZDOTDIR/.zsh_history
+# # Just in case: If the parent directory doesn't exist, create it.
+# [[ -d $HISTFILE:h ]] || mkdir -p $HISTFILE:h
+# # Max number of entries to keep in history file.
+# SAVEHIST=$(( 100 * 1000 ))      # Use multiplication for readability.
+# # Max number of history entries to keep in memory.
+# HISTSIZE=$(( 1.2 * SAVEHIST ))  # Zsh recommended value
+#;
+
 #: hledger
 export HLEDGER_UI_EDITOR=cot
 # LEDGER_FILE=/Users/erik/Personal/finances/Ledger/2025/2025.journal
