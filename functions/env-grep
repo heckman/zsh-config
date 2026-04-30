@@ -1,0 +1,5 @@
+#!/bin/zsh (function)
+
+jq --null-input --arg re "$*" '
+        env | with_entries(select(.key | test($re;"i")))
+'

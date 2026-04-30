@@ -1,4 +1,9 @@
-
+###: functions
+##
+## I plan on pinching out the functions I want to hold on to
+## and putting them in the $ZDOTDIR/functions directory
+## where they will be autoloaded.
+##
 
 
 # from https://blog.mattclemente.com/2020/06/26/oh-my-zsh-slow-to-load/#how-to-test-your-shell-load-time
@@ -49,24 +54,6 @@ function checksha256() { local file="$1"
 	sha256sum -c - <<<"$(pbpaste)  $file"
 }
 
-function gpg-lookup()
-{
-	local id="$1"
-	test $# -eq 0 && { echo "specify an id"; return 1; }
-	curl -s "http://keys.gnupg.net/pks/lookup?search=${id}&exact=on&options=mr&op=index"
-}
-function gpg-getkey()
-{
-	local id="$1"
-	test $# -eq 0 && { echo "specify an id"; return 1; }
-	gpglookup "$1" | awk -F: '/^pub:[0-9A-F]{40}:/{print $2}'
-}
-function formatkey(){
-	# a filter
-	tr '[:lower:]' '[:upper:]' | tr -d ' '
-}
-
-
 alias pk=peek
 function peek(){
 	if [[ -z $1 ]]
@@ -95,52 +82,6 @@ function created() {
 
 function oldest() {
 	date -r "$(for file in "$@"; do stat -f%B "$file"; done | sort | head -1)" +%Y-%m-%dT%H:%M:%S%z
-}
-
-function random() {
-	xxd -u -p -l "${1:-20}" /dev/urandom
-}
-
-# to campare direcotries of images
-function diff-image-dirs () {
-	diff -rq -x .DS_Store -x Thumbs.db -x Picasa.ini -x ZbThumbnail.info "$@"
-}
-
-# to url-encode strings
-function urlencode () {
-	jq -sRr "@uri" <<< "$@"
-}
-
-
-
-
-# TODO: make this a zsh script file rather than a function
-function webloc2html() {
-	local force=""
-	local success=0
-	if [[ "-f" == "${1}" ]]; then force="true"; shift; fi
-	if [[ -z "${1}" ]]; then echo "error: must specify one or more webloc files" >&2; success=1; fi
-	for in in "$@"; do
-		if [[ ! -e "${in}" ]]; then echo "error: file '${in}' does not exist" >&2; success=1; fi
-		if [[ ! -f "${in}" ]]; then echo "error: '${in}' is not a regular file" >&2; success=1; fi
-		if [[ ! -r "${in}" ]]; then echo "error: cannot read file '${in}'" >&2; success=1; fi
-		if [[ "${in%%.webloc}" == "${in}" ]]; then echo "error: '${in}' is not a webloc file" >&2; success=1; fi
-		if [[ ${success} == 0 ]]; then
-			local out="${in%%.webloc}.html"
-			if [[ ! -e "${out}" ]] || [[ ! -z "${force}" ]]; then
-				echo '<html>
-		<html>
-			<body onLoad="go();">
-				<script>function go() { location.assign("'"$(xmllint --xpath "string(//*/string)" "${in}")"'"); }</script>
-			</body>
-	</html>' >! "${out}"
-			else
-				echo "error: '${out}' already exists. Use -f to force over-write." >&2;
-				success=1
-			fi
-		fi
- done
- return "${success}"
 }
 
 
@@ -180,13 +121,3 @@ function cp_timestamps(){ local from="$1"; to="$2"
 	cp_modified "$1" "$2"
 }
 
-# grep the environment
-function envgrep(){ envg "$@"; }
-function envg(){
-	gawk 'BEGIN{for(e in ENVIRON)print(e)}' |
-	grep -E "$@" |
-	gawk -ljson '
-		   { v[$0]=ENVIRON[$0] }
-		END{ if (length(v)) print json::to_json(v) }' |
-	jq -S
-}

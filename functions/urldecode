@@ -1,0 +1,3 @@
+#!/bin/zsh (function)
+
+jq --null-input --raw-output --arg raw "$*" '$raw | @urid'

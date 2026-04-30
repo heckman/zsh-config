@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/zsh (function)
 
 # print all configured hosts from specified ssh config files
 # falling back to a sensible default

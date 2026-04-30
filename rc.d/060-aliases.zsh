@@ -1,9 +1,12 @@
 
 #: sudo
 alias sudoedit='VISUAL=vim sudo -e'
+
 alias c='code'
 alias c.='c .'
 alias c.z='code $ZDOTDIR'
+
+alias tcopy='tee >(pbcopy)'
 
 #;
 
