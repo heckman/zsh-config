@@ -64,6 +64,12 @@ fpath=(
 	$fpath
 )
 
+# additional functions for mac
+[[ $OSTYPE == 'darwin'* ]] && fpath=(
+	$ZDOTDIR/functions.darwin(N)  # personal functions (all autoloaded)
+	$fpath
+)
+
 
 # Install or update core components (fzf, zsh-autosuggestions, etc.) and
 # initialize Zsh. After this point console I/O is unavailable until Zsh
@@ -130,16 +136,19 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 # setopt glob_dots     # no special treatment for file names with a leading dot
 # setopt no_auto_menu  # require an extra TAB press to open the completion menu
 
-setopt extended_glob
 
-# autoload my personal functions
-autoload -Uz $ZDOTDIR/functions/^_*(.:t) #! requires extended_glob
 
 () {
 	local ostype=${OSTYPE%%[0-9]*} # remove version
+
+	setopt extended_glob # ensure this is enabled, we use it here
+
+	# autoload functions, including one spectific to ostype and host
+	autoload -Uz $ZDOTDIR/functions{,.$ostype,.$HOST}/^_*(N.:t) #!extended_glob
+
 	local file=
 	# <-> matches any number and (n) sorts numerically
-	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) ) #! requires extended_glob
+	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) ) #! extended_glob
 		# files must start with a number
 		# if a file hase more than one extension
 		# the first one must match HOST or OSTYPE
