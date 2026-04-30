@@ -14,7 +14,9 @@ zstyle ':z4h:' auto-update-days '28'
 zstyle ':z4h:bindkey' keyboard  'mac'
 
 # Don't use tmux. Maybe try it out later...
-# Start tmux if not already in tmux.
+# > I thought leaving this out would turn it off,
+# > but it still seems to be using tmux,
+# > perhaps it does whenever it is available?
 # zstyle ':z4h:' start-tmux command tmux -u new -A -D -t z4h
 
 # Whether to move prompt to the bottom when zsh starts and on Ctrl+L.
@@ -149,8 +151,6 @@ autoload -Uz $ZDOTDIR/functions/^_*(.:t) #! requires extended_glob
 			''|$ostype|$HOST) source $file;;
 		}
 } "$@"
-
-z4h source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
 
 
 # unauthorized additons to this file will be ignored
