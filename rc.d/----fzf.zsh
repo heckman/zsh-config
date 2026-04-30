@@ -1,6 +1,7 @@
-#####
-#%% Utilities
-#:: Utilites
+###: fzf
+##
+## fzf is baked into z4h, so I don't know if I need this file
+## I might try tweaking the settings later.
 
 if (( $+commands[fzf] )) && [[ $- == *i* && -t 1 ]]
 then
