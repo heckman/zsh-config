@@ -1,16 +1,47 @@
 
+
+#:: MISCELLANEOUS
+
+#: single-letter aliases
+alias c='code'
+alias o='open'
+alias v='view'
+
+
+alias rz='exec zsh'
+
 #: sudo
 alias sudoedit='VISUAL=vim sudo -e'
 
-alias c='code'
 alias c.='c .'
 alias c.z='code $ZDOTDIR'
 
 alias tcopy='tee >(pbcopy)'
-
 #;
 
-#: navigation
+#: mime types
+alias mime-type='file --mime-type --brief'
+alias mime='file --mime --brief'
+#;
+
+#: copy PWD
+alias cwd='pwd | pbcopy'
+#;
+
+#: image tools
+(( $+commands[inkscape] )) &&
+alias svg2pdf='inkscape --export-type=pdf' ||
+alias svg2pdf='echo Error: svg2pdf requires inkscape.>&2'
+
+(( $+commands[sips] )) &&
+alias img-dim='sips -g pixelWidth -g pixelHeight' ||
+alias img-dim='echo Error: img-dim requires sips.>&2'
+#;
+
+#;;
+
+
+#:: NAVIGATION
 #----
 # To be safe, use autocd only with paths starting with ~  .. or /
 
@@ -37,9 +68,11 @@ alias 5='cd -5'
 
 alias mkcd='(){ mkdir -p "$1" && cd "$1" }'
 
-#;
+
+#;;
 
 
+#:: COMMAND SHORTCUTS
 
 #: pbcopy and pbpaste
 #----
@@ -102,8 +135,8 @@ then
 	alias llt='ll --sort age'
 	alias llrt='ll --sort time'
 
-	alias tr='eza --tree'
-	alias trd='eza --tree --only-dirs'
+	alias ltr='eza --tree'
+	alias ltrd='eza --tree --only-dirs'
 else
 	alias ll='ls -l'
 	alias llaa='ll -A'
@@ -124,8 +157,8 @@ else
 	alias llt='ll -t'
 	alias llrt='ll -rt'
 
-	alias tr='tree'
-	alias trd='tree -d'
+	alias ltr='tree'
+	alias ltrd='tree -d'
 fi
 #;
 
@@ -135,7 +168,7 @@ fi
 ##
 ## my previous aliases are on the right side, for reference
 #
-#: marks change in alias name
+#? marks change in alias name
 #! marks change in alias definition
 
 ##      ga 'git add'
@@ -145,15 +178,15 @@ fi
 alias gbrs='git-branches'         # formerly   gbs
 #!     gbs 'git bisect'           # formerly  'git-branches'
 ##     gco 'git checkout '
-#:     grh 'git reset HEAD'       # formerly   gr
+#?     grh 'git reset HEAD'       # formerly   gr
 ##      gc 'git commit --verbose'
 ##      gd 'git diff'
 #!      gl 'git pull'             # formerly  'git log'
-#:      gm 'git merge'            # formerly   gmr
+#?      gm 'git merge'            # formerly   gmr
 #!      gm 'git merge'            # formerly  'git mv'
 alias  gmv='git mv'               # formerly   gm
 ##     grt  'cd "$(git rev-parse --show-toplevel || echo .)"'
-#:     gst  'git status'          # formerly   gt
+#?     gst  'git status'          # formerly   gt
 alias  gtr='open -a sourcetree .'
 #;
 
@@ -174,9 +207,7 @@ alias fu='find-up'
 # create an alias with the name of each configured host
 (){
 	local host
-	for host ($(
-		awk '/^Host [a-zA-Z]/{print $2}' ~/.ssh/config
-	)) alias $host="ssh $host"
+	for host ($(ssh-hosts)) alias $host="ssh $host"
 }
 #;
 
@@ -201,28 +232,132 @@ alias figlet='figlet -d $XDG_DATA_HOME/figlet'
 alias shadow='figlet -f ANSI\ shadow'
 #;
 
-
 #: itunes-art
 # shortcut to find album art
 (( $+commands[itunes-art] )) &&
 alias aart='itunes-art -s 600 -c ca -t album' ||
 alias aart='echo Error: aart requires itunes-art.>&2'
-
-#: mime types
-alias mime-type='file --mime-type --brief'
-alias mime='file --mime --brief'
 #;
 
-#: copy PWD
-alias cwd='pwd | pbcopy'
+#;;
+
+
+
+#:: GLOBAL ALIASES
+#      for common utilities
+
+#  a lot of these are gathered from places like:
+#  https://grml.org/zsh/zsh-lovers.html
+#  https://github.com/seebi/zshrc/blob/master/aliases.zsh
+#  which references zsh buch s.82 (z.B. find / ... NE)
+#    and http://rayninfo.co.uk/tips/zshtips.html
+
+# not alias but where do I put it?
+alias ag='alias | grep -E'
+
+#: count
+alias -g CL='| wc -l'
 #;
 
-#: image tools
-(( $+commands[inkscape] )) &&
-alias svg2pdf='inkscape --export-type=pdf' ||
-alias svg2pdf='echo Error: svg2pdf requires inkscape.>&2'
+#: pbcopy
+# pbcopy should be aliased elswhere as necessary
+alias -g C='| tee >(pbcopy)'
+#;
 
-(( $+commands[sips] )) &&
-alias img-dim='sips -g pixelWidth -g pixelHeight' ||
-alias img-dim='echo Error: img-dim requires sips.>&2'
-:;
+#: fmt
+# format text too specified length
+alias -g F=' | fmt -'
+#;
+
+#: json
+# run through jq to pretty print json
+alias -g J='| jq'
+#;
+
+#: grep -E
+alias -g G='| grep -E'
+alias -g GI='| grep -E -i'
+alias -g GV='| grep -E -v'
+alias -g GIV='| grep -E -iv'
+alias -g GVI='| grep -E -iv'
+alias -g EG='|& grep -E'
+alias -g EGI='|& grep -E -i'
+alias -g EGV='|& grep -E -v'
+alias -g EGIV='|& grep -E -iv'
+alias -g EGVI='|& grep -E -iv'
+#;
+
+#: head
+alias -g H='| head'
+alias -g H1='| head -1'
+alias -g HL='| head -20'
+alias -g EH='|& head'
+alias -g EH1='|& head -1'
+alias -g EHL='|& head -20'
+#;
+
+#: less
+alias -g L='| less'
+alias -g LS='| less -S'
+alias -g EL='|& less'
+alias -g ELS='|& less -S'
+#;
+
+#: more, most
+# alias -g M='| more'
+# alias -g MM='| most'
+# alias -g EM='|& more'
+# alias -g EMM='|& most'
+#;
+
+#: /dev/null
+alias -g N='/dev/null'   # Null
+alias -g NS='>/dev/null' # No Stdout
+alias -g NE='2>/dev/null' # No stdErr
+alias -g NO='&>/dev/null' # No Output
+#;
+
+#: sort
+alias -g SN='| sort -n' # Sort-Number
+alias -g SR='| sort -r' # Sort-Reverse
+alias -g SS='| sort -s' # Sort-Stable
+alias -g SU='| sort -u' # Sort-Unique
+#;
+
+#: tail
+alias -g T='| tail'
+alias -g T1='| tail -1'
+alias -g TL='| tail -20'
+alias -g ET='|& tail'
+alias -g ET1='|& tail -1'
+alias -g ETL='|& tail -20'
+#;
+
+#: xargs
+alias -g X='| xargs'
+alias -g XG='| xargs grep -E'
+alias -g X0='| xargs -0'
+alias -g X0G='| xargs -0 grep -E'
+#;
+
+#: miscellaneous
+#;
+
+#: unused
+# for now, from https://grml.org/zsh/zsh-lovers.html
+# alias -g D="DISPLAY=:0.0"
+# alias -g ED="export DISPLAY=:0.0"
+# alias -g F=' | fmt -'
+# alias -g Sk="*~(*.bz2|*.gz|*.tgz|*.zip|*.z)"
+# alias -g NS='| sort -n'
+# alias -g PIPE='|'
+# alias -g R=' > /c/aaa/tee.txt '
+# alias -g VM=/var/log/messages
+#;
+
+
+alias -g P='echo ${PWD:t}' # tail of pwd
+
+#;;
+
+

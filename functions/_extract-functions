@@ -1,0 +1,11 @@
+#compdef extract-functions
+
+_arguments -s \
+  '(-f --force)'{-f,--force}'[clobber existing files in DESTDIR]' \
+  '(-p --path)'{-p,--path}'[track path modifications]' \
+  '(-x --except)'{-x,--except}'[include all functions except those specified]' \
+  '(-o --output)'{-o,--output}'[write output to DESTFILE]:output file:_files' \
+  '(-a --append)'{-a,--append}'[append to DESTFILE]:append file:_files' \
+  '1:source file:_files' \
+  '2:destination directory:_files -/' \
+  '*:functions: '

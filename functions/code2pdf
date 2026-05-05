@@ -1,0 +1,37 @@
+#!/bin/zsh (function)
+
+#: code2pdf [<options>] <source-file> [<pdf-output>]
+
+# Print source code, 2 pages per page, with the default fancy-header.
+#
+# The default fancy-header can be specified in ~/.enscriptrc,
+# or it will be the system default: `enscript`.
+# Custom header files should be placed in ~/.enscript
+#
+# Any <options> provided are passed to enscript.
+#
+# Requires: enscript (1.6.6), ps2pdf (ghostscript 9.26)
+
+# only define this function if we have its dependencies
+(( $+commands[enscript] )) && (( $+commands[ps2pdf] )) && {
+
+code2pdf() {
+	((#))||{
+		print -u2 "Usage: code2pdf <source-file> [pdf-output]"
+		return 2
+	}
+	local -a options=(-2r -G)
+	while [[ $1 == -* ]] {
+		options+=($1)
+		shift
+	}
+	local target=${${2-${1:r}}%.pdf}.pdf
+	[[ -e $target ]] && {
+		print -u2 "File already exists: $target"
+		return 1
+	}
+	enscript $options $1 -o - | ps2pdf - $target
+}
+code2pdf $@
+
+}

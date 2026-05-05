@@ -1,0 +1,275 @@
+#!/bin/zsh
+
+readonly usage='Usage: list-aliases [OPTIONS] [LIST]
+
+LIST:
+  dup   Only print aliases that are defined more than once. (Default)
+  all   Print all definitions of all aliases, highlighting duplicates.
+  def   Only print the last definition of each alias,
+        without reporting duplicate definitions.
+
+OPTIONS:
+  -p, --prefix <VAL>  remove VAL from path to filename (default="")
+  -P, --pad <VAL>     insert VAL before path to filename
+  -c, --color         print in colour (default)
+  -C, --no-color      no colour
+  -s, --space         add an empty line between conflicting sets (default)
+  -S, --no-space      no empty lines
+  -t, --tail          remove all directories from path to filename
+  -T, --no-tail       print full paths (default)
+  -f, --file          print the filename (default)
+  -F, --no-file       dont print the filename
+
+      --aliases       print as alias commands, also sets -C and -F
+                      (which can be reset with -f and -c), and
+		      makes the default list `def` rather than `dup`.
+
+      --table         print as a tab-separated table, also sets -C -T -f
+                      (which can be changed with -c -t and -F),
+                      and makes the default list `all`
+
+Using the upper-case and lower-case options of the same letter will
+result in unexpected behaviour, as the options are not parsed in a
+consistent order--except for --aliases and --table which are first.
+
+Exit status:
+  0        no duplicates (or LIST is `def`)
+  1        unspecified error
+  2        usage error
+  101-201  1 to 101+ duplicates found
+'
+
+# parse options
+zmodload zsh/zutil
+zparseopts -D -E -M -A opts \
+	-prefix: p:=-prefix \
+	-place: P:=-place \
+	-color=opt_file c=-color -colour=-color\
+	-no-color C=-no-color -no-colour=-no-color\
+	-space s=-space \
+	-no-space S=-no-space \
+	-tail t=-tail \
+	-no-tail T=-no-tail \
+	-file f=-file \
+	-no-file F=-no-file \
+        -aliases=assfmt -alias=-aliases \
+	-table=tablefmt
+
+# print -- ${(kv)opts[@]}
+# print -- $ass
+# exit
+
+# translaxte options for gawk
+typeset -a gawkopts=( -v base_exit=100 -v max_exit=201 -v list=occlusions )
+
+if [[ $tablefmt ]]
+then gawkopts+=(
+	-v table=1
+	-v color=0
+	-v file=1
+	-v tail=0
+	-v list=all
+)
+elif [[ $assfmt ]]
+then gawkopts+=( -v alias=1 -v color=0 -v file=0 -v list=effective )
+fi
+
+for opt val ( "${(kv)opts[@]}" ) case $opt {
+--place)    gawkopts+=( -v replace=$val );;
+--prefix)   gawkopts+=( -v prefix=$val );;
+--color)    gawkopts+=( -v color=1 );;
+--no-color) gawkopts+=( -v color=0 );;
+--space)    gawkopts+=( -v compact=0 );;
+--no-space) gawkopts+=( -v compact=1 );;
+--tail)     gawkopts+=( -v tail=1 );;
+--no-tail)  gawkopts+=( -v tail=0 );;
+--file)     gawkopts+=( -v file=1 );;
+--no-file)  gawkopts+=( -v file=0 );;
+}
+
+# parse LIST argument
+case $1 {
+	'');;
+	dup*|con*|occ*|ove*|sha*) gawkopts+=( -v list=occlusions );;
+	def*|use*|fin*|eff*) gawkopts+=( -v list=effective );;
+	all) gawkopts+=( -v list=all );;
+	-h|--help) print $usage; exit 0;;
+	-*) print "Unknown option: $1\n"; print $usage; exit 202;;
+	*) print "Unknown list: $1\n"; print $usage; exit 202;;
+}
+
+# readonly gawkfile=${${(%):-%x}:A:h}/parse-zsh-aliases.awk
+# gawk ${gawkopts} -f $gawkfile < /dev/null
+gawk ${gawkopts} -f- <<'EOF'
+
+BEGIN{
+	# set default options here:
+	isset(color)   || color=1 # 1 to print in colour
+	isset(compact) || compact=0 # 1 to remove spaces between conflicting sets
+	isset(tail)    || tail=1 # 1 to remove all directories from path to file
+	isset(list)    || list="dupes" # see END block
+	isset(file)    || file=1 # include file path in output
+	isset(alias)   || alias=0 # 1 to print as alias commands
+	isset(prefix)  || prefix=ENVIRON["HOME"]"/" # will be removes from "<path to file>:<line>"
+	isset(replace) || replace="~/"
+
+	# highest "failure" exit code: gawk wraps where 256==0
+	if (!max_exit || max_exit > 255) max_exit=255
+
+	# named fields
+	order=1 # the order they occur in the zsh startup scripts
+	name=2
+	definition=3
+	global=4 # boolean
+	location=5
+	occluded=6 # boolean
+
+	# colours
+	BG_K="\033[40m";BLACK="\033[30m"
+	BG_R="\033[41m";RED="\033[31m"
+	BG_G="\033[42m";GREEN="\033[32m"
+	BG_Y="\033[43m";YELLOW="\033[33m"
+	BG_B="\033[44m";BLUE="\033[34m"
+	BG_M="\033[45m";MAGENTA="\033[35m"
+	BG_C="\033[46m";CYAN="\033[36m"
+	BG_W="\033[47m";WHITE="\033[37m"
+
+	# parse the trace output of startup scripts
+	cmd = "zsh -ixc : 2>&1"
+	while ((cmd | getline) > 0) parse_line($0)
+	close(cmd)
+
+	# print the aliases
+	exit_status=print_list(list)
+
+	exit(exit_status)
+}
+
+# incoming lines will look like this:
+# +/Users/erik/.config/zsh/rc.d/069-global-aliases.zsh:29> alias -g 'J=| jq'
+function parse_line(raw){
+	if (!match(raw,\
+		/^\+(.*)> +alias( +-g)?( +--)? +'([^=]*)=(.*)' *$/ \
+		,line)) return
+	++i
+	id="_"line[4] # force it to a string
+	assignments[i][definition] = "'" line[5] "'" # re-quote
+	assignments[i][name] = line[4]
+	assignments[i][global] = line[2] ? 1 : 0
+	assignments[i][location] = index(line[1], prefix) == 1 ?
+		(replace "" substr(line[1], length(prefix) + 1) ):
+		line[1]
+	if ( tail ) {
+		sub(/^.*\//,"",assignments[i][location])
+	}
+	# if this alias was already defined,
+	# mark that assignment as occluded
+	if ( definitions[id] ) {
+		assignments[definitions[id]][occluded] = 1
+		occlusions[id][definitions[id]] = 1
+	}
+	# note which assignment is defining this alias
+	definitions[id]=i
+}
+
+function print_list(list){
+	switch(list){
+		case "":
+		case "all":
+			print_all()
+			return(status())
+		case "dups":
+		case "dupes":
+		case "conflicts":
+		case "duplicate":
+		case "occluding":
+		case "occlusions":
+		case "occluded":
+		case "overwritten":
+			print_occluded()
+			if (!length(occlusions)) {
+				print "No duplicate aliases!"
+			}
+			return(status())
+		case "defs":
+		case "defined":
+		case "definitions":
+		case "final":
+		case "effective":
+			print_effective()
+			return 0
+	}
+}
+# status indicating number of occlusions
+function status(){
+	if (!length(occlusions)) return 0
+	return min(base_exit+length(occlusions),max_exit)
+}
+
+function print_assignment(i, occluded, occluding, e1, e0){
+	if (color){
+		e1=occluded?
+			RED:
+			occluding?
+				GREEN:
+				BLUE
+		e0="\033[0m"
+	}
+
+	# printf("%s%3s %-14s %-40s # %s%s\n",\
+	# 	e1,\
+	# 	assignments[i][global]?" -g":"",\
+	# 	assignments[i][name],\
+	# 	assignments[i][definition],\
+	# 	assignments[i][location],\
+	# 	e0\
+	# )
+	split(file?assignments[i][location]:"",path_line,":")
+	printf(\
+		"%s"\
+		(\
+			table?"%s\t%s\t%s\t%s\t%s":
+			(alias?"alias%3s %14s=":"%3s %-14s ")\
+			(file?"%-40s # %s:%s":"%s%s%s")\
+		)\
+		"%s\n",\
+		e1,\
+		assignments[i][global]?" -g":"",\
+		assignments[i][name],\
+		assignments[i][definition],\
+		path_line[1],\
+		path_line[2],\
+		e0\
+	)
+}
+function print_effective(){ print_all(1,0) }
+function print_occluded(){ print_all(0,1) }
+function print_all( only_effective, only_occluded ){
+	PROCINFO["sorted_in"]="@ind_str_asc"
+	for (id in definitions) {
+		occluding=0
+		latest_ass=definitions[id]
+		if (id in occlusions) {
+			occluding=1
+			if ( ! only_effective ) {
+				PROCINFO["sorted_in"]="@ind_num_asc"
+				for (previous_ass in occlusions[id]){
+					print_assignment(previous_ass,1)
+				}
+			}
+		}
+		if ( occluding || ! only_occluded ) {
+			print_assignment(latest_ass,0,occluding)
+			if ( only_occluded && ! compact ) {
+				print ""
+			}
+		}
+	}
+}
+
+# Utility Functions
+function isset(variable){ return !( variable == 0 && variable == "" ) }
+function min(x,y){ return x<y?x:y }
+
+
+EOF

@@ -1,0 +1,55 @@
+#!/bin/zsh
+
+#: to-epoch-seconds
+
+# Convert an arbirarily-formatted date
+# to seconds since the Unix epoch.
+#
+# It will try gnu-date first, as gdate and the as date.
+# A Mac without gnu-date will then use osascript.
+#
+# A BSD machine will try PHP, if it has it.
+# Failing that, it will take several stabs with its date,
+# trying various common formats.
+
+{
+	{
+		(( $+commands[gdate] )) && gdate -d "$1" +%s
+	} || {
+		date -d "$1" +%s  # hopefully GNU
+	} || {
+		[[ "$OSTYPE" == darwin* ]] &&
+			(( $+commands[osascript] )) &&
+			osascript -l JavaScript -e '
+				ObjC.import("stdlib")
+				function run(argv){ return new
+					Date(argv[0]).getTime() / 1000
+					|| $.exit(1)
+				}' -- "$1"
+	} || {
+		(( $+commands[php] )) &&
+			php -r '
+				$t=strtotime($argv[1]);
+				if($t===false)exit(1);
+				echo $t. PHP_EOL;
+			' -- "$1"
+	} || {
+		local fmt
+		for fmt (
+			'%m/%d/%Y %H:%M:%S %Z'
+			'%m/%d/%Y %H:%M:%S %z'
+			'%m/%d/%Y %H:%M:%S'
+
+			'%Y-%m-%d %H:%M:%S%z'
+			'%Y-%m-%d %H:%M:%S'
+
+			'%Y-%m-%dT%H:%M:%S%z'
+			'%Y-%m-%dT%H:%M:%S'
+		) {
+			date -j -f "$fmt" "$1 00:00:00" +%s && break
+		}
+	}
+} 2>/dev/null && return 0
+
+print -u2 "Error: unable to parse: '$1'"
+return 1

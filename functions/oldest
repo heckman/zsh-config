@@ -1,0 +1,32 @@
+#!/bin/zsh (function)
+
+#: oldest <file> [<file> ...]
+
+# Find the <file> with the earliest birth time,
+# and print its ISO8601-formatted birth time and name
+# delimited by a space.
+#
+# If only one <file> is specified and it is a directory,
+# find the oldest (non-hidden) file within it.
+#
+# If no <file> is provided, find the oldest (non-hidden)
+# file in the current directory.
+#
+# To include hidden files, provide your own glob, i.e. `*(D)`.
+
+
+# for portability
+zmodload -i zsh/datetime
+
+((#==1)) && [[ -d $1 ]] && set -- $1/* || ((#)) || set -- *
+
+(){
+	print -- $(strftime %FT%T%z $1) $2
+} $(
+	{ # try GNU first, because BSD will error
+		stat -c '%W %n' $@ ||
+		stat -f '%B %N' $@ # BSD; GNU will be incorrect
+	} 2>/dev/null |
+		sort | head -1
+)
+

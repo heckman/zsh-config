@@ -1,0 +1,18 @@
+#!/bin/zsh (function)
+
+# generated 2026-05-02T13:20:16-04:00
+# from line 8 of
+# ~/.cache/zsh4humans/v5/ohmyzsh/ohmyzsh/plugins/macos/macos.plugin.zsh
+
+ofd () {
+	if (( ! $# ))
+	then
+		open_command $PWD
+	else
+		open_command $@
+	fi
+}
+
+
+
+ofd $@

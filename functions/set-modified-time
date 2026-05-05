@@ -1,0 +1,23 @@
+#!/bin/zsh (function)
+
+#: set-modified-time <path> <iso-date>
+
+# Sets the modified time fo <path> to <iso-date>, where the
+# date is in ISO18601 format YYYY-MM-DDTHH:MM:SS[.NNNNNNNNN]±ZZ:ZZ.
+#
+# Nanoseconds may be included in the date, but will be ignored
+# when setting the birth time.
+#
+# The changed time of <target> will be set to the current time.
+
+
+[[ -n ${1-} && -n ${2-} ]] || {
+	print -u2 "Usage: set-modified-time <path> <iso-date>"
+	return 2
+}
+[[ -e $1 ]] || {
+	print -u2 "Error: not found: $1"
+	return 1
+}
+
+touch -d $2 $1

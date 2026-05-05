@@ -1,0 +1,43 @@
+#!/bin/zsh
+
+#: shadowed-named-dirs
+
+# checks for hashed dirs defind in
+# `rc.d/*-dirs{,.*$ostype*,.*$hostname*}.zsh`
+# for duplicates
+# dir hashes must be in the format of ^\t<hash>\t<name>\t<dir>$
+#
+# NOTE: `hash -dm` does not work in a subshell,
+# so we can't check if any hashed dirs are defined elsewhere
+
+
+local ostype=${(L)OSTYPE%%[-0-9]*}
+[[ $ostype == *bsd ]] && ostype=bsd
+local hostname=$(hostname -s)
+
+print ""
+grep --no-filename --extended-regexp \
+	'^\t.+\t.+\t.+' \
+	rc.d/*-dirs(|-)(|.*$ostype*|.*$hostname*).zsh(Nn) | tac |
+	awk -F'[\t]+' '
+	BEGIN{
+		red="\033[31m"
+		green="\033[32m"
+		normal="\033[0m"
+	}
+	{
+
+		if (seen[$2]) {
+			if (seen[$2] != $4 ) {
+				if (buf[$2]) printf("%s", buf[$2])
+				buf[$2]=""
+				printf("%s %s\t%s%s\n", red, $2, $4, normal)
+			}
+		} else {
+			buf[$2]=sprintf("%s %s\t%s%s\n", green, $2, $4, normal)
+			seen[$2]=$4
+			# printf(">>%s", buf)
+		}
+	}
+	' | sort -k2,2 -s | awk '!seen[$0]++'
+print ""

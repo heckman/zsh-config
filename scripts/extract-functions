@@ -1,0 +1,264 @@
+#!/bin/zsh -f
+
+setopt nounset noclobber
+
+# default options
+unset help track_path output overwrite except
+
+while [[ $1 == -* ]]
+do case $1 {
+	-f|--force)
+		setopt clobber
+		shift;;
+	-p|--path)
+		track_path=true
+		shift;;
+	-o|--out|--output)
+		output=$2
+		overwrite=true
+		shift 2;;
+	-a|--append)
+		output=$2
+		unset overwrite
+		shift 2;;
+	-x|--xcept|--except)
+		except=true
+		shift;;
+	-h|--help)
+		help=true
+		false
+		break ;;
+	--)
+		shift
+		break ;;
+	*)
+		print "Error: unknown option: $1" >&2
+		false
+		break ;;
+}
+done && [[ -v 2 && -f $1  && ( -d $2 || ! -e $2 ) ]] || {
+	(( ${+help} )) || {
+		print "Error!" >&2
+		[[ -v 2 ]] || print "Insufficient arguments!" >&2
+		[[ -f ${1-} ]] || print "No source file: $1" >&2
+		[[ -d $2 || ! -e $2 ]] || print "Not a directory: $2" >&2
+	}
+	print '
+Usage: extract-functions [OPTIONS] SOURCEFILE DESTDIR [FUNCTIONS...]
+
+Sources SOURCEFILE. Writes functions and completions to DESTDIR,
+and write alias and environment definitions to stdout, or to a file
+if specified witht he --output (or -o) option.
+
+If FUNCTIONS are specified, only those functions will be extracted,
+as well as any of the same name with an underscore prepended.
+
+Options:
+
+-f, --force:            clobber existing files in DESTDIR
+-p, --path              track path modifications
+-x, --except            inlcude all function except those specified
+-o, --output  DESTFILE  write output to DESTFILE rather than stdout
+                        this will replace an existing file eith (-f/--force)
+			and fail if there is an existing file otherwise
+-a, --append  DESTFILE  append to DESTFILE rather than replacing it,
+                        creating it if it does not exist.
+
+Unless the --path (or -p) option, modifications to the path will not be
+included in the output.
+
+When the --path (or -p) option is used, the path will be set to '\''$PATH'\''
+before the file is sourced, so commands within will require absolute paths.
+
+' >&2
+	(( ${+help} )) || exit 2
+	exit 0
+}
+
+# use this for identifying the source of each function
+zmodload zsh/parameter
+
+
+## clear the environment
+#
+# stash HOME
+home=$HOME
+# keep the path, our sourced file might need to find things on there
+unset $(/usr/bin/env | /usr/bin/grep -v "^PATH=" | /usr/bin/cut -d= -f1)
+(( ${+track_path} )) && PATH='$PATH'
+
+# remove default aliases
+unalias -m "*"
+
+sourcefile=$1
+target_dir=$2
+func_list=(${@:3})
+
+errs=$(/usr/bin/mktemp)
+trap "/bin/rm -f '$errs'" EXIT INT TERM
+
+timestamp=$(/bin/date -Iseconds)
+. ${sourcefile:A} 2>| $errs
+
+mkdir -p $target_dir || {
+	print "Could not create $target_dir" >&2
+	exit 1
+}
+cd $target_dir || {
+	print "Could not cd to $target_dir" >&2
+	exit 1
+}
+
+# process the compdef commands,
+# which should be the only errors.
+#
+typeset -a compdefs=()
+typeset -A compdef_set=()
+if [[ -s "$errs" ]]
+then
+	for line ( ${(@f)"$(<"$errs")"} ) {
+		f=( ${(s.:.)line} )
+		if
+			[[ ${f[3]} == " command not found" &&
+				${f[4]} == " compdef" ]]
+		then
+			sourcename=${f[1]}
+			lineno=${f[2]}
+			read -r _compdef comp_function service_commands < <(
+				/usr/bin/sed -n "${lineno}p" "$sourcename"
+			)
+			[[ $_compdef == "compdef" ]] || {
+				print "Expected 'compdef' on line $lineno of $sourcename
+Got: $_compdef" >&2
+				exit 1
+			}
+			compdefs+=( $comp_function $service_commands )
+			compdef_set[$comp_function]=1
+		else
+			print "Unexpected error: ${f[3]}:${f[4]}"
+			exit 1
+		fi
+	}
+fi
+
+# functions that start with _ but aren't compdefs are "helper functions"
+# these will need to be individually autoloaded before they are used.
+typeset -a helper_functions
+for funcname (${(ok)functions[(I)_*]}) {
+	(( ${+compdef_set[$funcname]} )) ||
+		helper_functions+=( $funcname )
+}
+
+typeset -A funcdefs=()
+for funcname ($(functions +)) {
+	if (( ${+except} ))
+	then (( ${func_list[(Ie)$funcname]} )) && continue
+	else (( ${func_list[(Ie)$funcname]} )) || continue
+	fi
+	sourcename=$functions_source[${funcname}]
+	lineno=$(
+		/usr/bin/grep -En '^\s*(function\s)\s*(\b[a-zA-Z0-9_-]*\b\s*)*\s*\b'$funcname'\b\s*(\b[a-zA-Z0-9_-]*\b\s*)*\s*(\(\s*\))?\s*[{\]|^\s*(function\s)?\s*(\b[a-zA-Z0-9_-]*\b\s*)*\s*\b'$funcname'\bs*(\b[a-zA-Z0-9_-]*\bs*)*s*(\(s*\))\s*[{\]' $sourcename |
+		/usr/bin/sed 's/:.*$//'
+	)
+	body=$(functions $funcname)
+	funcdefs[$funcname]=$body
+
+	/bin/cat <<-EOF > $funcname
+		#!/bin/zsh (function)
+
+		# generated $timestamp
+		# from line $lineno of
+		# $(sed "s:^$home:~:" <<< $sourcename)
+
+		$body
+
+		$(for helper_function ($helper_functions) {
+			[[ $helper_function == $funcname ]] && continue
+			/usr/bin/grep -qF $helper_function <<< $body &&
+				print "autoload -Uz $helper_function"
+		})
+
+		$funcname \$@
+		EOF
+}
+
+for comp_function service_commands ( ${compdefs} ) {
+	if (( ${+except} ))
+	then (( ${func_list[(Ie)_${comp_function#_}]} )) && continue
+	else (( ${func_list[(Ie)_${comp_function#_}]} )) || continue
+	fi
+	if (( ${+funcdefs[$comp_function]} ))
+	then
+		/usr/bin/perl -i -pe "
+			s/.*/#compdef $service_commands/ if $. == 1;
+			s/^$comp_function\s+\\\$@\s*$//
+		" $comp_function
+	else
+		/bin/cat <<-EOF > _${service_commands%% *}
+			#compdef $service_commands
+
+			# generated $timestamp
+			# from line $lineno of
+			# $(sed "s:^$home:~:" <<< $sourcename)
+
+			$( for service_command ($service_commands) {
+				print "_$service_command(){"
+				print "\t$comp_function \$@"
+				print "}"
+				print ""
+			})
+			EOF
+	fi
+}
+
+(( ${+overwrite} )) && [[ -e $output ]] && rm $output
+
+{
+	aliases_output=$(alias -L)
+	if (( ${+track_path} )) && [[ $PATH != '$PATH' ]]
+	then path_output="PATH=$PATH"
+	else path_output=
+	fi
+	envvars_output=$(/usr/bin/env | /usr/bin/grep -Ev "^(PATH|SHLVL|_|PWD|OLDPWD)=")
+
+	[[ -z $aliases_output && -z $path_output && -z $envvars_output ]] && exit 0
+
+	/bin/cat <<EOF
+### {{{ THE FOLLOWING IS AUTOGENERATED
+### auto-generated $timestamp from
+#:: $(sed "s:^$home:~:" <<< $sourcename)
+$(
+	[[ -n $aliases_output ]] && print "
+#: aliases
+$aliases_output
+#;
+"
+	[[ -n $path_output ]] && print "
+#: path
+PATH=$PATH
+#;
+"
+	[[ -n $envvars_output ]] && print "
+#: environment variables
+$envvars_output
+#;
+"
+)
+
+#;;
+### }}} END OF AUTOGENERATED BIT
+
+EOF
+} | {
+	if (( ${+overwrite} ))
+	then /bin/cat > $output
+	else /bin/cat >>| ${output:-/dev/stdout}
+	fi
+}
+
+exit 0
+
+
+
+
+

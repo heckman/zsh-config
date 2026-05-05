@@ -1,0 +1,13 @@
+#!/bin/zsh (function)
+
+#: colors [bg|fg]
+
+# Print zsh colors. bg = background, fg = foreground
+# Defaults to bg
+#
+# Each colour sample if 5-characters wide.
+
+
+[[ ${1-} == fg ]] && set -- F || set -- K
+
+for colour ({000..255}) {print -nP -- "%$1{$colour} $colour %$1"}

@@ -1,0 +1,79 @@
+#!/bin/zsh (function)
+
+#: swap-link <SYMLINK>
+
+# Swaps a symbolic link with its target
+# If the original link was relative, so will the new one be.
+# The target cannot itself be a symbolic link
+#
+# This action is not atomic.
+# !!! NOT THOROUGHLY TESTED !!! MAY CAUSE A MESS !!!
+
+
+local link=${1:a}
+local original_target absolute_target new_link_target
+
+[[ -L $link ]] || {
+	print -u2 "Error: $link is not a symbolic link"
+	return 2
+}
+
+original_target="$(readlink $link)" || {
+	print -u2 "Error: readlink error"
+	return 1
+}
+
+if [[ "$original_target" == /* ]]
+then
+	absolute_target=${original_target:a}
+	new_link_target=${link}
+else
+	absolute_target=${link:h:A}/${original_target}
+	absolute_target=${absolute_target:a}
+	new_link_target="$(relative-path ${link} ${absolute_target:h})" || {
+		print -u2 "Error: can't find relative-path to $link"
+		return 1
+	}
+fi
+
+[[ -e $absolute_target ]] || {
+	print -u2 "Error: symbolic link is broken."
+	print -u2 "Target: $absolute_target"
+	print -u2 "Link: $link"
+	return 1
+}
+
+[[ -L $absolute_target ]] && {
+	print -u2 "Error: target of symbolic link is a symbolic link."
+	return 2
+}
+
+[[ -d $absolute_target ]] && {
+	leaks=$(leaky-links $absolute_target) || {
+		print -u2 "Error: target directory has leaky links"
+		print -u2 "In $absolute_target:"
+		for leak (${(f)leaks}) {
+			print -u2 "./$(
+				relative-path $leak $absolute_target
+			) -> $(readlink $leak)"
+		}
+		print -u2 ""
+		return 1
+	}
+}
+
+rm $link || {
+	print -u2 "Error: can't remove $link"
+	return 1
+}
+
+mv $absolute_target $link &&
+	ln -s $new_link_target $absolute_target || {
+		# if the move worked, move it back
+		[[ -e "$link" ]] && mv $link $absolute_target
+		# recreate the original link
+		ln -s $original_target $link
+		return 1
+}
+
+return 0

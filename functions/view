@@ -1,0 +1,78 @@
+#!/bin/zsh (function)
+
+#: view [path]
+
+# View contents of a file or directory (defaults to .)
+
+
+# [[ ${1-} == -- ]] && shift || {
+# 	[[ ${1-} == -<-> ]] && {
+# 		max=${1#-}
+# 		shift
+# 	}
+# }
+
+local target=${1-.}
+
+[[ -e $target ]] || {
+	print -u2 -P "%F{red}$1: not found%f"
+	return 1
+}
+
+local mimetype=$(file --brief --mime-type $target)
+
+case $mimetype in
+inode/directory)
+	print -- "${(C)mimetype#*/}: ${target:a}"
+	eza --long --git --classify always --hyperlink --no-quotes \
+		--time-style=long-iso --show-symlinks --all \
+		--ignore-glob='.DS_Store|.AppleDouble*' $target
+	;;
+text/*|*/json|*/xml)
+	bat $target
+	;;
+*/pdf)
+	preview $target
+	;;
+image/*)
+	print -- "${(C)mimetype#*/}: ${target:a}"
+	if [[ $TERMINAL_EMULATOR == Kitty ]] ||
+		[[ -n $KITTY_WINDOW_ID ]]
+	then kitty +kitten icat $1
+
+	elif [[ $TERM_PROGRAM == iTerm.app ]]
+	then imgcat $1
+
+	elif [[ -n $WEZTERM_PANE ]]
+	then wezterm imgcat $1
+
+	elif (( $+commands[img2sixel] ))
+	then img2sixel $1
+
+	elif (( $+commands[viu] ))
+	then viu $1
+
+	elif (( $+commands[chafa] ))
+	then chafa $1
+
+	elif [[ $OSTYPE == darwin* ]]
+	then open -a Preview $1
+
+	elif (( $+commands[xdg-open] ))
+	then xdg-open $1
+
+	elif (( $+commands[open] ))
+	then open $1
+
+	else print -u2 -P "%F{blue}No preview available.%f"
+	fi
+
+	;;
+*)
+	print -P -- "%F{green}${(C)mimetype#*/}: ${target:a}%f"
+	;;
+}
+
+
+
+

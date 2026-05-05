@@ -1,17 +1,18 @@
 #!/bin/zsh (function)
 
-# overloads
+#: shadowing
 
-# Print all aliases and functions that overlap with
-# functions, commands, and builtins
+# Print all functions, commands, and builtins
+# that are shadowed by current aliases and functions
+
 
 local name
 for name in ${(ouik):-${(@k)aliases} ${(@k)functions[(I)[^_]*]}}
 do whence -av -- $name |
 	awk '
                 NR==1{L1="\033[1;32m"$0"\033[0m"}
-                NR==2{print L1; print}
-                NR>2{print}
+                NR==2{print L1}
+                NR>1{$2="was"; print}
                 END{if (NR>1) print "" }
         '
 done

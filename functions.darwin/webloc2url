@@ -1,0 +1,7 @@
+#!/bin/zsh  (function)
+
+#: webloc2url
+
+# Print the URL of a Web Location file
+
+/usr/libexec/PlistBuddy -c "Print URL"

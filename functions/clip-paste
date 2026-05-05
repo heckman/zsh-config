@@ -1,0 +1,42 @@
+#!/bin/zsh (function)
+
+#: clip-paste
+
+# Print the contents of the clipboard.
+# Works on a variety of platforms.
+
+
+if
+	[[ "$OSTYPE" == "darwin"* ]] # MacOS
+then
+	pbpaste
+elif
+	[[ -n "$WAYLAND_DISPLAY" ]] # Wayland
+then
+	if
+		whence wl-paste >/dev/null
+	then
+		wl-paste --no-newline
+	else
+		print -u2 "Error: wl-paste not found."
+		return 1
+	fi
+elif
+	[[ -n "$DISPLAY" ]] # X11 (Linux/BSD)
+then
+	if
+		whence xclip >/dev/null
+	then
+		xclip -selection clipboard -out
+	elif
+		whence xsel >/dev/null
+	then
+		xsel --clipboard --output
+	else
+		print -u2 "Error: xclip or xsel not found."
+		return 1
+	fi
+else
+	print -u2 "Error: No graphical clipboard detected."
+	return 1
+fi

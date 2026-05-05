@@ -1,0 +1,12 @@
+#!/bin/zsh  (function)
+
+#: dns-flush
+
+# Flush the dns cache
+#
+# Pass any argument to silence audionotification
+
+sudo dscacheutil -flushcache
+sudo killall -HUP mDNSResponder
+((#)) || say "D N S flushed"
+

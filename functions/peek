@@ -1,0 +1,48 @@
+#!/bin/zsh (function)
+
+#: peek [-<head>] [file-or-directory]
+
+# print contents of a file or ls a directory
+#
+# If provided, output will be limited to the first <head> lines.
+#
+
+
+local max=0
+
+[[ ${1-} == -- ]] && shift || {
+	[[ ${1-} == -<-> ]] && {
+		max=${1#-}
+		shift
+	}
+}
+
+((#)) || set -- .
+
+local target
+for target ($@){
+
+	[[ -e $target ]] || {
+		print -u2 "!\uE0B5 $1: not found"
+		return 1
+	}
+
+	if
+		[[ -d $target ]]
+	then
+		file ${target:a}
+		eza --long --git --classify always --hyperlink --no-quotes \
+			--time-style=long-iso --show-symlinks --all \
+			--ignore-glob=".DS_Store|.AppleDouble*" $target
+	elif
+		[[ -f $target ]]
+	then
+		bat $target
+	else
+		file $target
+	fi
+}
+
+
+
+

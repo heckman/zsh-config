@@ -1,0 +1,22 @@
+#!/bin/zsh  (function)
+
+#: say
+
+# Wrap the say command to hide
+# the peculiar diagnostic output
+command say $@ 2> >(
+        grep -vE "^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d\d\d say\[\d+:\d+] '" >&2
+)
+
+# /usr/bin/say  prints this to stderr every time it runs:
+#
+# 2026-05-01 02:02:53.542 say[39629:515248] 'Dock' is running
+# 2026-05-01 02:02:53.542 say[39629:515248] 'Setup Assistant' is not running
+# 2026-05-01 02:02:53.543 say[39629:515248] 'Dock' is running
+# 2026-05-01 02:02:53.543 say[39629:515248] 'Setup Assistant' is not running
+# 2026-05-01 02:02:53.543 say[39629:515248] 'Dock' is running
+# 2026-05-01 02:02:53.543 say[39629:515248] 'Setup Assistant' is not running
+# 2026-05-01 02:02:53.544 say[39629:515248] 'Dock' is running
+# 2026-05-01 02:02:53.544 say[39629:515248] 'Setup Assistant' is not running
+# 2026-05-01 02:02:53.544 say[39629:515248] 'Dock' is running
+# 2026-05-01 02:02:53.545 say[39629:515248] 'Setup Assistant' is not running

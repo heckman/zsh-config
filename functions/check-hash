@@ -1,0 +1,55 @@
+#!/bin/zsh (function)
+
+#: check-hash <FILE>
+
+# Validate the checksumn of a <FILE> against
+# the checksum on the clipboard
+#
+# Works with MD5, SHA-1, SHA-224, SHA-256, SHA-384, and SHA-512
+
+
+local quiet=0
+[[ ${1-} == '-q' || ${1-} == '--quiet' ]] && { quiet=1; shift; }
+
+((#)) || {
+	print -u2 "Usage: check-hash <FILE>"
+	return 2
+}
+
+local file="$1"
+local hash=${$(clip-paste)[1]} # use the first word on the clipboard
+local len=${#hash}
+
+local -A hash_tools=(
+	32  "md5sum"
+	40  "sha1sum"
+	56  "sha224sum"
+	64  "sha256sum"
+	96  "sha384sum"
+	128 "sha512sum"
+)
+
+(( ${+hash_tools[$len]} )) || {
+	print -u2 "Error: Clipboard contains $len characters. Not a recognized"
+	print -u2 "MD5, SHA-1, SHA-224, SHA-256, SHA-384, or SHA-512 hash."
+	return 1
+}
+
+local cmd=$hash_tools[$len]
+
+whence -p "$cmd" > /dev/null || {
+	echo "Error: $cmd cannot be found in the PATH."
+	return 1
+}
+
+(( quiet )) || print "Verifying hash on clipboard with $cmd..."
+
+if $cmd -c - <<<"$hash  $file" &>/dev/null
+then
+	(( quiet )) || print -P "%F{green}✔ Checksum matched!%f"
+	return 0
+else
+	(( quiet )) || print -P "%F{red}✘ Checksum mismatch!%f"
+	return 1
+fi
+

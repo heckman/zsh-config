@@ -1,0 +1,10 @@
+#!/bin/zsh  (function)
+
+#: is-alias
+
+# Return true if the specified path is an alias file,
+# otherwise return false.
+
+
+(( $(GetFileInfo -aa $1 2>/dev/null) ))
+

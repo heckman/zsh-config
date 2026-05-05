@@ -25,7 +25,7 @@ directories+=(
 #       If both are -, the entry is ignored.
 
 	# default locations for official XDG dirs
-	conf	XDG_CONFIG_HOME		~/.config
+	cfg	XDG_CONFIG_HOME		~/.config
 	data	XDG_DATA_HOME		~/.local/share
 	state	XDG_STATE_HOME		~/.local/state
 	cache	XDG_CACHE_HOME		~/.cache
@@ -34,24 +34,33 @@ directories+=(
 	bin	XDG_BIN_HOME		~/.local/bin
 
 	# typical locations for user.dirs
-	k	XDG_DESKTOP_DIR		~/Desktop
-	d	XDG_DOCUMENTS_DIR	~/Documents
+	d	XDG_DESKTOP_DIR		~/Desktop
+	k	XDG_DOCUMENTS_DIR	~/Documents
 	y	XDG_DOWNLOAD_DIR	~/Downloads
-	m	XDG_MUSIC_DIR		~/Music
-	p	XDG_PICTURES_DIR	~/Pictures
-	pub	XDG_PUBLICSHARE_DIR	~/Public
-	w	XDG_PROJECTS_DIR	~/Projects
-	t	XDG_TEMPLATES_DIR	~/Templates
-	v	XDG_VIDEOS_DIR		~/Videos
+	ms	XDG_MUSIC_DIR		~/Music
+	pc	XDG_PICTURES_DIR	~/Pictures
+	pb	XDG_PUBLICSHARE_DIR	~/Public
+	p	XDG_PROJECTS_DIR	~/Projects
+	tpl	XDG_TEMPLATES_DIR	~/Templates
+	vid	XDG_VIDEOS_DIR		~/Videos
+
+	# typical locations I use
+	bak	-			~/Backups
+	cld     -			~/Cloud
+	img     -			~/Images
+	mov     -			~/Movies
+	tmp     -			~/Temp
+	scn     -			~/Scans
 
 	# other named directories I tend to use on every machine
-	r	REPOS	~/Repos
-	l	-	~/.local
-	z	-	$ZDOTDIR
+	repos	REPOS	~/Repos
+	local	-	~/.local
+	zdd	-	$ZDOTDIR
 
 	# some commonly mounted network drives
 	movies	MOVIES_DIR	/Volumes/admin/Shows/Movies
 	tv	TV_DIR		/Volumes/admin/Shows/TV
 	onair	ONAIR_DIR	/Volumes/admin/Shows/TV\ currently\ airing
 
+	tv	TV_DIR		/Volumes/admin/Shows/TV
 )

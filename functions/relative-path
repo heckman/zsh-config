@@ -1,0 +1,34 @@
+#!/bin/zsh (function)
+
+#: relative-path [-P] [<TO>] [<FROM>]
+
+# Print the relative path from <FROM> to <TO>.
+# If <FROM> is not a directory, use its parent directory.
+# If -P is given, resolve symlinks in <TO>
+# Both <FROM> and <TO> default to the current directory.
+# !!! NOT THOROUGHLY TESTED !!! CHECK YOUR RESULTS !!!
+
+
+local resolve_to=0
+[[ ${1-} == -P ]] && {
+    resolve_to=1
+    shift
+}
+local to=${1:-.} from=${2:-.}
+
+(( resolve_to )) && to=${to:A} || to=${to:a}
+[[ -d $from && ! -L $from ]] && from=${from:A} || from=${from:h:A}
+
+local -a f=(${(s:/:)from}) t=(${(s:/:)to})
+local -a r=(${f:/*/..})
+
+while (( $#f && $#t )) && [[ $f[1] == $t[1] ]]
+do
+    shift f
+    shift t
+    shift r
+done
+
+r+=($t)
+
+echo ${${(j:/:)r}:-.}

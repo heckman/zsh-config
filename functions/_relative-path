@@ -1,0 +1,6 @@
+#compdef relative-path
+
+_arguments \
+  "(-P)-P[follow symlinkgs]" \
+  "1:to:_path_files" \
+  "2:from:_path_files -/"

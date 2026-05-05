@@ -1,0 +1,52 @@
+#!/bin/zsh (function)
+
+#: mv-target <symlink> <new-target>
+
+# Moves the target of a symlink to a new location,
+# updating the symlink to still point at it.
+#
+# If  <new-target> is realtive, it is relative to the
+# symbolic link. (Not the current directory.)
+#
+# This action is not atomic.
+# !!! NOT THOROUGHLY TESTED !!! MAY CAUSE A MESS !!!
+
+
+[[ -n ${1-} && -n ${2-} ]] || {
+	print -u2 "Usage: mv-target <symlink> <new-target>"
+	return 1
+}
+[[ -L ${1-} ]] || {
+	print -u2 "Error: not a symbolic link: $1"
+	return 1
+}
+
+local link=$1
+local new_target=$2
+local old_target="$(readlink $link)"
+
+# run the rest in a subshell so as to not affect PWD
+(
+cd ${link:h} || {
+	print -u2 "Error: can't cd to '${link:h}'"
+	return 1
+}
+[[ -e ${link:h}/$new_target ]] && {
+	print -u2 "Error: new target already exists: $2"
+	return 1
+}
+mv -n $old_target $new_target || {
+	print -u2 "Error: failed to move '$old_target' to '$new_target'"
+	return 1
+}
+ln -sfn $new_target ${link:t} || {
+	print -u2 "Error: failed to update symlink."
+	mv -n $new_target $old_target || {
+		print -u2 "       target has been moved from '${old_target:a}'"
+		print -u2 "       to '${new_target:a}' and cannot be moved back."
+		return 1
+	}
+	return 1
+}
+)
+

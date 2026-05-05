@@ -1,0 +1,14 @@
+#!/bin/zsh (function)
+
+#: find-ancestor <ARGS>
+
+# Wrapper for find(1) that searches ancestors as
+# abolute paths. By default it only searhces the ancestors
+# themselves (-maxdepth 0), but this can be overridden.
+# <ARGS> are passed directly to find
+
+
+local ancestors=(${PWD:h:a})
+while [[ $ancestors[-1] != / ]] ancestors+=(${ancestors[-1]:h})
+
+find $ancestors -maxdepth 0 $@

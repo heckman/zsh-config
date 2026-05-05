@@ -11,8 +11,8 @@ directories+=(
 #       where HASH or VARIABLE_NAME may be - meaning none.
 #       If both are -, the entry is ignored.
 	u	-	~/bin
-	d	-	~/dev
-	r	REPOS	~/dev/repos
+	dv	-	~/dev
+	rp	REPOS	~/dev/repos
 	in	-	~/Incomming
 	ds	-	~/Development
 	sb	-	~/Sandbox

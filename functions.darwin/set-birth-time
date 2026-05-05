@@ -1,0 +1,25 @@
+#!/bin/zsh (function)
+
+#: set-birth-time <path> <iso-date>
+
+# Sets the birth time fo <path> to <iso-date>, where the
+# date is in ISO18601 format YYYY-MM-DDTHH:MM:SS+00:00.
+#
+# Nanoseconds may be included in the date, but will be ignored
+# when setting the birth time.
+#
+# The changed time of <target> will be set to the current time.
+
+
+[[ -n ${1-} && -n ${2-} ]] || {
+	print -u2 "Usage: set-birth-time <path> <iso-date>"
+	return 2
+}
+[[ -e $1 ]] || {
+	print -u2 "Error: not found: $1"
+	return 1
+}
+
+local us_date && us_date=$(iso-to-us-date $2) || return 1
+
+TZ=${us_date##* } SetFile -d ${us_date% *} $1

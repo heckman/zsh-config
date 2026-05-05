@@ -1,3 +1,10 @@
+#!/bin/zsh (function)
+
+#: git-branches
+
+# List git branches with their descriptions
+
+
 git branch --list | while IFS= read -r branch
 do
 	starless_name=${branch##* }

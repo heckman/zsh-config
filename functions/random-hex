@@ -1,8 +1,9 @@
 #!/bin/zsh (function)
 
-# rand
+#: random-hex
 
 # print hexadecimal representation of
 # $1 bytes of random data
+
 
 xxd -u -p -l "${1:-20}" /dev/urandom

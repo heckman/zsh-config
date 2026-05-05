@@ -1,8 +1,18 @@
 #!/bin/zsh (function)
 
-# print all configured hosts from specified ssh config files
-# falling back to a sensible default
+#: ssh-hosts
 
-(( ${+1} )) || set -- ~/.ssh/config
+# Print all configured hosts from specified ssh config files,
+# or the default config files if none are specified.
 
-awk '/^Host [a-zA-Z]/{print $2}' $@ | sort
+((#)) || set -- ~/.ssh/config /etc/ssh/ssh_config
+
+local conf
+for conf ($@) {
+	[[ -f $conf ]] && continue
+	print -u2 "Error: file not found: $conf"
+	return 1
+}
+
+awk 'tolower($1)=="host" && $2 != "*"{print $2}' $@ | sort --unique
+

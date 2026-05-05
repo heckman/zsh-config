@@ -1,0 +1,8 @@
+#!/bin/zsh  (function)
+
+#: mdsay
+
+# Speak the contents of a markdown file,
+# omitting hidden things such as URLs of links.
+
+pandoc -f markdown -t plain $1 | say -i

@@ -1,0 +1,29 @@
+#!/usr/bin/env zsh
+
+setopt err_exit
+
+z4h_home="${XDG_CACHE_HOME:-$HOME/.cache}/zsh4humans/v5"
+
+extract=${0:h}/extract-functions
+[[ -x $extract ]] || {
+	print "$extract is not executable." >&2
+	exit 1
+}
+
+print 'Extracting ohmyzsh/macos plugin'
+$extract \
+	--except --output \
+	$ZDOTDIR/rc.d/062-ohmyzsh.darwin.zsh \
+	-- \
+	$z4h_home/ohmyzsh/ohmyzsh/plugins/macos/macos.plugin.zsh \
+	$ZDOTDIR/functions.darwin/ohmyzsh \
+	tab split_tab vsplit_tab
+
+print 'Extracting ohmyzsh/macos plugin dependencies'
+$extract \
+	--append \
+	$ZDOTDIR/rc.d/062-ohmyzsh.darwin.zsh \
+	-- \
+	$z4h_home/ohmyzsh/ohmyzsh/lib/functions.zsh \
+	$ZDOTDIR/functions.darwin/ohmyzsh \
+	open_command

@@ -4,6 +4,7 @@
 #
 # Documentation: https://github.com/romkatv/zsh4humans/blob/v5/README.md.
 
+
 # Periodic auto-update on Zsh startup: 'ask' or 'no'.
 # You can manually run `z4h update` to update everything.
 zstyle ':z4h:' auto-update      'no'
@@ -25,12 +26,15 @@ zstyle ':z4h:' prompt-at-bottom 'yes'
 # Mark up shell's output with semantic information.
 zstyle ':z4h:' term-shell-integration 'yes'
 
-# Right-arrow key accepts one character ('partial-accept') from
-# command autosuggestions or the whole thing ('accept')?
-zstyle ':z4h:autosuggestions' forward-char 'accept'
+# Right-arrow key accepts one character from
+# command autosuggestions rather than the entire thing (default)
+# zstyle ':z4h:autosuggestions' forward-char 'partial-accept'
 
 # Recursively traverse directories when TAB-completing files.
-zstyle ':z4h:fzf-complete' recurse-dirs 'no'
+zstyle ':z4h:fzf-complete' recurse-dirs 'yes'
+
+# TAB will accept completion and reopen completions menu
+zstyle ':z4h:fzf-complete' fzf-bindings tab:repeat
 
 # Enable direnv to automatically source .envrc files.
 zstyle ':z4h:direnv'         enable 'yes'
@@ -58,15 +62,16 @@ z4h install ohmyzsh/ohmyzsh || return
 # fpath needs to be set before `z4h init`
 # inlcude some likely priority locations
 fpath=(
-	$ZDOTDIR/functions(N)  # personal functions (all autoloaded)
-	$ZDOTDIR/completions(N) # completions for personal functions
+	$ZDOTDIR/functions(N) # personal functions (all autoloaded)
+	$ZDOTDIR/functions/*(N/) # imported from plugins (all autoloaded)
 	~/.local/share/zsh/site-functions(N)
 	$fpath
 )
 
-# additional functions for mac
+# additional mac-specific functions
 [[ $OSTYPE == 'darwin'* ]] && fpath=(
-	$ZDOTDIR/functions.darwin(N)  # personal functions (all autoloaded)
+	$ZDOTDIR/functions.darwin(N)
+	$ZDOTDIR/functions.darwin/*(N/)
 	$fpath
 )
 
@@ -98,7 +103,7 @@ z4h init || return
 
 z4h load ohmyzsh/ohmyzsh/plugins/extract
 z4h load ohmyzsh/ohmyzsh/plugins/git
-[[ $OSTYPE == 'darwin'* ]] && z4h load ohmyzsh/ohmyzsh/plugins/macos
+# [[ $OSTYPE == 'darwin'* ]] && z4h load ohmyzsh/ohmyzsh/plugins/macos
 
 # Four more that I normally use, which z4h loads automatically
 #   zsh-users/zsh-autosuggestions
@@ -139,26 +144,30 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 
 
 () {
-	local ostype=${OSTYPE%%[0-9]*} # remove version
+	# for me, should be one of: darwin linux bsd
+	local ostype=${(L)OSTYPE%%[-0-9]*}
+	[[ $ostype == *bsd ]] && ostype=bsd
+	local hostname=$(hostname -s)
+	# this should be set but we will make sure because we use it
+	setopt extended_glob
 
-	setopt extended_glob # ensure this is enabled, we use it here
+	# autoload personal functions, and ones extracted from plugins
+	# filtered on ostype and hostname
+	autoload -Uz $ZDOTDIR/functions(|.*$ostype*|.*$hostname*)/^_*(N.:t)
+	autoload -Uz $ZDOTDIR/functions(|.*$ostype*|.*$hostname*)/**/^_*(N.:t)
 
-	# autoload functions, including one spectific to ostype and host
-	autoload -Uz $ZDOTDIR/functions{,.$ostype,.$HOST}/^_*(N.:t) #!extended_glob
-
-	local file=
 	# <-> matches any number and (n) sorts numerically
-	for file ( $ZDOTDIR/rc.d/<->*.zsh(n) ) #! extended_glob
-		# files must start with a number
-		# if a file hase more than one extension
-		# the first one must match HOST or OSTYPE
-		case ${file:r:e} {
-			# can't use z4h source here because
-			# it seems to encapsulate each file
-			# such that variables defined in one
-			# are not available in the next
-			''|$ostype|$HOST) source $file;;
-		}
+	#
+	# files must start with a number if a file hase more than one
+	# extension the first one must contain either hostname or ostype
+	#
+	# we can't use `z4h source` here because it seems to encapsulate
+	# each file such that variables defined in one are not available
+	# in the next
+	local f=
+	for f ( $ZDOTDIR/rc.d/<->[^.]#(|.*$ostype*|.*$hostname*).zsh(Nn) )
+		source $f
+
 } "$@"
 
 

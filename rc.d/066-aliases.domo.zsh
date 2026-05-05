@@ -1,1 +1,1 @@
-alias nj='cd /Users/erik/dev/websites/public_gemini && code . && ./new'
+../private//066-aliases.domo.zsh

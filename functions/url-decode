@@ -1,3 +1,8 @@
 #!/bin/zsh (function)
 
+#: url-decode <URL_ENCODED_STRING>
+
+# Decode a URL-encoded string
+
+
 jq --null-input --raw-output --arg raw "$*" '$raw | @urid'

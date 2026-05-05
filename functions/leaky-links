@@ -1,0 +1,46 @@
+#!/bin/zsh (function)
+
+#: leaky-links <ROOT_DIR>
+
+# For a given tree rooted at <ROOT_DIR>, find all
+# relative symbolic links that point outside of the tree.
+#
+# Prints leaky leaks to stdout.
+# Returns the number of leaks found.
+#
+# Returns 255 on an actual error.
+
+
+setopt local_options err_return
+
+local found=0
+local root=${1:A}
+local target
+
+[[ -d $root ]] || {
+	print -u2 "Error: $root is not a directory"
+	return 255 # catastrophe
+}
+
+# Iterate over all symlinks (@) in the tree recursively (**)
+for link in $root/**/*(@ND)
+do
+	target=$(readlink "$link") || {
+		print -u2 "Error: readlink failed on $link"
+		return 255 # catastrophe
+	}
+
+	[[ "$target" == /* ]] && continue
+
+	target=${link:A:h}/$target
+	target=${target:A}
+
+	if [[ "$target/" != "$root/"* ]]
+	then
+		print -- $link
+		((found++))
+	fi
+done
+
+return $found
+

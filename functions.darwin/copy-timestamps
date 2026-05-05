@@ -1,0 +1,24 @@
+#!/bin/zsh (function)
+
+#: copy-timestamps <source> <target>
+
+# Copy all timestamps from <source> and apply it to <target>
+#
+# Apply the modified time of <source> to the modified and access
+# times of <taget>.
+#
+# Apply the creation time of <source> to the creation time
+# of <target>. (This can be later than the modified time.)
+#
+# The changed time of <target> will be set to the current time.
+# (I don't know of a way to do otherwise.)
+
+
+function copy-timestamps(){
+	((#<2)) && {
+		print -u2 "Usage: $0 <source> <target>"
+		return 2
+	}
+	copy-modified-time "$1" "$2"
+	copy-birth-time "$1" "$2"
+}

@@ -1,0 +1,33 @@
+#!/bin/zsh (function)
+
+#: birth-time <file>
+
+# Print the birth time of a file.
+# Date is formatted as ISO-8601: YYYY-MM-DDTHH:MM:SS±HH:MM
+
+
+
+((#)) || {
+	print -u2 "Usage: birth-time <file>"
+	return 2
+}
+[[ -e $1 ]] || {
+	print -u2 "Error: not found: $1"
+	return 1
+}
+zmodload -i zsh/datetime
+{
+	(){
+		# This is just to insert a : in the timezone
+		# The space before the -2 is important.
+		printf "%s:%s\n" ${1:0:-2} ${1: -2}
+	} $(
+		strftime "%Y-%m-%dT%H:%M:%S%z" $(
+			# NO SPACE between -f and '%SB'
+			# or GNU date will not produce an error,
+			# it will treat %SB a file!
+			gstat -f%B $1 2>/dev/null ||
+			gstat -c '%W' $1 # GNU fallback
+		)
+	)
+}

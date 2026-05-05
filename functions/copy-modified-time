@@ -1,0 +1,18 @@
+#!/bin/zsh (function)
+
+#: copy-modified-time <source> <target>
+
+# Copy the modified time from <source> and apply to the
+# modified, and access times of <target>, as well as its
+# birth time if it is earlier than its new modified time.
+#
+# The changed time of <target> will be set to the current time.
+
+
+function copy-modified-time(){
+	((#<2)) && {
+		print -u2 "Usage: $0 <source> <target>"
+		return 2
+	}
+	touch -r "$1" "$2"
+}

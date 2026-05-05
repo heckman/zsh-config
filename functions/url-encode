@@ -1,3 +1,8 @@
 #!/bin/zsh (function)
 
+#: url-encode <RAW_STRING>
+
+# Encode a string as a URL-encoded string
+
+
 jq --null-input --raw-output --arg raw "$*" '$raw | @uri'

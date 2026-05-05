@@ -1,0 +1,18 @@
+#!/bin/zsh (function)
+
+# generated 2026-05-02T13:20:16-04:00
+# from line 270 of
+# ~/.cache/zsh4humans/v5/ohmyzsh/ohmyzsh/plugins/macos/macos.plugin.zsh
+
+man-preview () {
+	[[ $# -eq 0 ]] && echo "Usage: $0 command1 [command2 ...]" >&2 && return 1
+	local page
+	for page in "${(@f)"$(command man -w $@)"}"
+	do
+		command mandoc -Tpdf $page | open -f -a Preview
+	done
+}
+
+
+
+man-preview $@
