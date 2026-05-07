@@ -1,15 +1,15 @@
 ---
-automatically generated on: 2026-05-06T02:54:36-0400
+automatically generated: 2026-05-07T14:28:20-0400
 script files:
   - $ZDOTDIR/scripts/extract-functions
-  - $ZDOTDIR/scripts/list-aliases
-  - $ZDOTDIR/scripts/shadowed-dirs
+  - $ZDOTDIR/scripts/list-duplicate-aliases
+  - $ZDOTDIR/scripts/list-duplicate-dir-hashes
   - $ZDOTDIR/scripts/update-extractions
-  - $ZDOTDIR/scripts/update-readme
+  - $ZDOTDIR/scripts/update-scripts-readme
 ---
 # ZDOTDIR Scripts
 
-These scripts are for building and debugging Zsh the startup files.
+These scripts are for building and debugging Zsh startug scripts.
 
 ## In `$ZDOTDIR/scripts/`
 
@@ -44,10 +44,10 @@ before the file is sourced, so commands within will require absolute paths.
 
 ```
 
-### list-aliases
+### list-duplicate-aliases
 
 ```
-Usage: list-aliases [OPTIONS] [LIST]
+Usage: list-duplicate-aliases [OPTIONS] [LIST]
 
 Print aliases defined in .zshrc and the files it sources.
 This is done by tracing the execution of the scripts, and
@@ -56,7 +56,7 @@ parsing for alias definitions.
 LIST:
   dup   Only print aliases that are defined more than once. (Default)
   all   Print all definitions of all aliases, highlighting duplicates.
-  def   Only print the last definition of each alias,
+  def   Only print the final definition of each alias,
         without reporting duplicate definitions.
 
 OPTIONS:
@@ -93,10 +93,10 @@ Exit status:
 
 ```
 
-### shadowed-dirs
+### list-duplicate-dir-hashes
 
 ```
-Usage: shadowed-dirs [-h|--help]
+Usage: list-duplicate-dir-hashes [-h|--help]
 
 This script checks for multiple directory hashes
 hashed to the same name in certain files.
@@ -129,10 +129,10 @@ The `-h or `--help` options do what you would expect.
 
 ```
 
-### update-readme
+### update-scripts-readme
 
 ```
-Usage: update-readme
+Usage: update-scripts-readme
 
 Updates the `$ZDOTDIR/scripts/README.md` file.
 

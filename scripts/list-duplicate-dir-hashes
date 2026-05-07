@@ -1,7 +1,7 @@
 #!/bin/zsh
 
 readonly usage='
-Usage: shadowed-dirs [-h|--help]
+Usage: list-duplicate-dir-hashes [-h|--help]
 
 This script checks for multiple directory hashes
 hashed to the same name in certain files.

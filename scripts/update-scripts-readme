@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 readonly usage='
-Usage: update-readme
+Usage: update-scripts-readme
 
 Updates the `$ZDOTDIR/scripts/README.md` file.
 
