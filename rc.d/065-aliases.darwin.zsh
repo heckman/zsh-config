@@ -35,11 +35,12 @@ alias flushdns="dns-flush"
 
 # change directory to the directory of the first selected item
 # or to the first selected item itself, if it is a directory
+# (this relies on the fact that pfs will print directories with a trailing / )
 alias cds='cd ${"$(pfs|head -1)"%/*}'
 
 # change directory to the directory of the target of the specified
 # alias or to the alias target itself, if it is a directory
-alias cda='(){cd ${"$(alias-target $1)"%/*}}'
+alias cda='(){ local dir; dir=$(readalias $1) && { cd $dir 2>/dev/null || cd $dir:h }}'
 
 
 alias remove-metadata='/usr/bin/xattr -c'
