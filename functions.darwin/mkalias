@@ -29,7 +29,7 @@ mkalias() {
 		print -u2 "Error: original not found: $original"
 		return 1
 	}
-	local new_alias=${2-$original}
+	local new_alias=${2-${original:t}}
 	[[ -e $new_alias ]] && {
 		new_alias="$(
 			next-available-filename "$new_alias" "alias"
