@@ -13,9 +13,9 @@
 # Requires: enscript (1.6.6), ps2pdf (ghostscript 9.26)
 #;
 
-# only define this function if we have its dependencies
-(( $+commands[enscript] )) && (( $+commands[ps2pdf] )) && {
-
+# check for dependencies
+if (( $+commands[enscript] )) && (( $+commands[ps2pdf] )) && {
+then
 code2pdf() {
 	((#))||{
 		print -u2 "Usage: code2pdf <source-file> [pdf-output]"
@@ -33,6 +33,12 @@ code2pdf() {
 	}
 	enscript $options $1 -o - | ps2pdf - $target
 }
-code2pdf $@
-
+else
+#define stub function with error message
+code2pdf(){
+	print -u2 "Error: code2pdf requires enscript and ps2pdf to be installed."
+	print -u2 "Please ensure they are installed (from Homebrew or elsewhere) and restart the shell."
+	return 69 # EX_UNAVAILABLE
 }
+fi
+code2pdf $@
