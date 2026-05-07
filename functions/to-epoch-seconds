@@ -1,16 +1,20 @@
 #!/bin/zsh
 
-#: to-epoch-seconds
+#: to-epoch-seconds <arbirarily-formatted-date>
 
-# Convert an arbirarily-formatted date
-# to seconds since the Unix epoch.
+# Convert an <arbirarily-formatted-date> to
+# seconds since the Unix epoch.
+
+# The command `gdate` will be tried first, if it exists.
+# Othersise `date` will be used, as if it wer GNU date.
+# This should satisfy Linux, but will silently fail if
+# `date` is not GNU, and other methods will be attempted:
 #
-# It will try gnu-date first, as gdate and the as date.
-# A Mac without gnu-date will then use osascript.
+# On MacOS (without `gdate`), `osascript` will be used.
 #
-# A BSD machine will try PHP, if it has it.
-# Failing that, it will take several stabs with its date,
-# trying various common formats.
+# On BSD, `PHP` will be used if available. Otherwise, `date`
+# will be a attempt to parse using various common date formats.
+#;
 
 {
 	{

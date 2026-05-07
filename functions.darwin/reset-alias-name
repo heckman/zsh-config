@@ -1,0 +1,43 @@
+#!/bin/zsh  (function)
+
+#: reset-alias-name <alias>
+
+# Reset the name of the alias to that of the original.
+#
+# Will not overwrite an existing file.
+#;
+
+if (( $+commands[alisma] ))
+then
+alias2symlink() {
+	[[ -n ${1-} ]] || {
+		print -u2 "usage: alias2symlink [--relative|-r] <alias>"
+		return 2
+	}
+	local alias_file=$1 original target
+
+	[[ -e $alias_file ]] || {
+		print -u2 "Error: alias file not found: $alias_file"
+		return 1
+	}
+
+	original=$(readalias "$alias_file") || return 1
+	target=${alias_file:h}/${original:t}
+
+	[[ -e $target ]] && {
+		$target="$(
+			next-available-filename "$target alias"
+		)" || return 1
+	}
+
+	mv $alias_file $target
+
+}
+else
+alias2symlink(){
+	print -u2 "Error: reset-alias-name requires alisma to be installed."
+	print -u2 "Get it here: <https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/>"
+}
+fi
+
+alias2symlink $@

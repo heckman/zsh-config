@@ -1,0 +1,46 @@
+#!/bin/zsh  (function)
+
+#: symlink2alias <symbolic-link>
+
+# Replace a symbolic link with a macOS Alias file referencing the same file.
+#
+# Requires: [alisma](https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/).
+#;
+
+if (( $+commands[alisma] ))
+then
+symlink2alias() {
+	[[ -n ${1-} ]] || {
+		print -u2 "usage: symlink2alias <symbolic-link>"
+		return 2
+	}
+	local symlink=${1:a} original
+
+	[[ -e $symlink ]] || {
+		print -u2 "Error: symbolic link not found: $1"
+		return 1
+	}
+	[[ -L $symlink ]] || {
+		print -u2 "Error: $1 is not a symbolic link."
+		return 1
+	}
+	(
+		original=$(readlink "$symlink") || return 1
+		cd ${symlink:h}
+		rm ${symlink:a}
+		new_alias=$(alisma -a "${original:a}" "${symlink:a}")
+		[[ $new_alias != -1 ]] || {
+			print -u2 "Error: alisma failed."
+			ln -s $original ${symlink:a}
+			exit 1
+		}
+	)
+}
+else
+symlink2alias(){
+	print -u2 "Error: alias2symlink requires alisma to be installed."
+	print -u2 "Get it here: <https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/>"
+}
+fi
+
+symlink2alias $@

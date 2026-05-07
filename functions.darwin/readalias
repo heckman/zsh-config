@@ -1,0 +1,40 @@
+#!/bin/zsh  (function)
+
+#: readalias <alias>
+
+# Print the original of a macOS Alias file.
+#
+# Requires: [alisma](https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/).
+#
+# This is really just a wrapper for alisma, with some
+# parameter checking and error handling.
+#;
+
+# only define function if alisma is available
+if (( $+commands[alisma] ))
+then
+readalias() {
+	[[ -n ${1-} ]] || {
+		print -u2 "usage: readalias <alias>"
+		return 2
+	}
+	local alias_file=$1 original=$2
+
+	[[ -e $alias_file ]] || {
+		print -u2 "Error: alias file not found: $alias_file"
+		return 1
+	}
+
+	original=$(alisma -p "$alias_file")
+	[[ $original == -1 ]] && return 1
+	print $original
+	return 0
+}
+else
+readalias() {
+	print -u2 "Error: readalias requires alisma to be installed."
+	print -u2 "Get it here: <https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/>"
+}
+fi
+
+readalias $@

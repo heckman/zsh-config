@@ -4,6 +4,7 @@
 
 # Print all configured hosts from specified ssh config files,
 # or the default config files if none are specified.
+#;
 
 ((#)) || set -- ~/.ssh/config /etc/ssh/ssh_config
 

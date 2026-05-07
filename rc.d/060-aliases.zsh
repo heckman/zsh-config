@@ -3,20 +3,44 @@
 #:: MISCELLANEOUS
 
 #: single-letter aliases
-alias c='code'
 alias o='open'
-alias v='view'
-
-
-alias rz='exec zsh'
-
-#: sudo
-alias sudoedit='VISUAL=vim sudo -e'
-
+alias v='view' # a custom function
+alias c='code'
 alias c.='c .'
 alias c.z='code $ZDOTDIR'
 
-alias tcopy='tee >(pbcopy)'
+#;
+
+#: aliases to other frequently-used custom functions
+
+alias bpkg='brew-package'
+alias cdt='cd-target'
+alias cdl='cd-target'
+alias env='env-grep'
+alias branches='git-branches'
+alias hosts='ssh-hosts'
+
+# usage: random [-u] [number-of-bytes]
+# print random hexadecimal bytes (-u for uppercase) (default 20 bytes)
+alias rand='(){xxd -plain ${2+${@:1:-1}} -len ${${@: -1}:-20} /dev/urandom}'
+
+#;
+
+
+#: sudo
+alias rz='exec zsh'
+alias sudoedit='VISUAL=vim sudo -e'
+
+
+#: copy to clipboard and print to stdout
+alias tcp='tee >(pbcopy)'
+# this one also takes arguments
+alias cpcat='(){ cat $@ | tee >(pbcopy) }'
+#;
+
+
+#: copy PWD
+alias cwd='pwd | pbcopy'
 #;
 
 #: mime types
@@ -24,9 +48,14 @@ alias mime-type='file --mime-type --brief'
 alias mime='file --mime --brief'
 #;
 
-#: copy PWD
-alias cwd='pwd | pbcopy'
+#: case
+alias upper='tr "[[:lower:]]" "[[:upper:]]"'
+alias toupper=upper
+alias lower='tr "[[:upper:]]" "[[:lower:]]"'
+alias tolower=lower
 #;
+
+
 
 #: image tools
 (( $+commands[inkscape] )) &&
@@ -74,23 +103,23 @@ alias mkcd='(){ mkdir -p "$1" && cd "$1" }'
 
 #:: COMMAND SHORTCUTS
 
-#: pbcopy and pbpaste
+#: pbcopy and pbpaste aliases for non-macOS
 #----
 if (( $+commands[pbcopy] ))
 then : # no alias
-elif (( $+commands[wl-copy] ))
+elif (( $+commands[wl-copy] )) # Wayland
 then
 	alias pbcopy='wl-copy'
 	alias pbpaste='wl-paste --trim-newline'
-elif (( $+commands[xclip] ))
+elif (( $+commands[xclip] )) # X11
 then
 	alias pbcopy='xclip -selection clipboard'
 	alias pbpaste='xclip -selection clipboard -output'
-elif (( $+commands[xsel] ))
+elif (( $+commands[xsel] )) # X11
 then
 	alias pbcopy='xsel --clipboard --input'
 	alias pbpaste='xsel --clipboard --output'
-elif (( $+commands[clip.exe] ))
+elif (( $+commands[clip.exe] )) # Windows
 then
 	alias pbcopy='clip.exe'
 	alias pbpaste='powershell.exe -c Get-Clipboard'

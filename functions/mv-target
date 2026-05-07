@@ -2,15 +2,16 @@
 
 #: mv-target <symlink> <new-target>
 
-# Moves the target of a symlink to a new location,
-# updating the symlink to still point at it.
+# Move the target of a symlink to a new location,
+# updating the symlink to point to the new location.
 #
-# If  <new-target> is realtive, it is relative to the
+# If <new-target> is realtive, it is relative to the
 # symbolic link. (Not the current directory.)
 #
 # This action is not atomic.
-# !!! NOT THOROUGHLY TESTED !!! MAY CAUSE A MESS !!!
-
+#
+# ! ***NOT THOROUGHLY TESTED---MAY CAUSE A MESS*** !
+#;
 
 [[ -n ${1-} && -n ${2-} ]] || {
 	print -u2 "Usage: mv-target <symlink> <new-target>"

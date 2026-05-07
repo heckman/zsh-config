@@ -171,6 +171,6 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 } "$@"
 
 
-# unauthorized additons to this file will be ignored
+# automated additons to this file will be ignored
 return
 

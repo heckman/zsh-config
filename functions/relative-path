@@ -4,10 +4,11 @@
 
 # Print the relative path from <FROM> to <TO>.
 # If <FROM> is not a directory, use its parent directory.
-# If -P is given, resolve symlinks in <TO>
+# If `-P` is specified, resolve symlinks in <TO>
 # Both <FROM> and <TO> default to the current directory.
-# !!! NOT THOROUGHLY TESTED !!! CHECK YOUR RESULTS !!!
-
+#
+# ! ***NOT THOROUGHLY TESTED---MAY CAUSE A MESS*** !
+#;
 
 local resolve_to=0
 [[ ${1-} == -P ]] && {

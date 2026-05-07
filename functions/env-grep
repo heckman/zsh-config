@@ -1,10 +1,10 @@
 #!/bin/zsh (function)
 
-#: env-grep <REGEX>
+#: env-grep <regex>
 
 # Print a JSON object containing all environment
-# variable matching <REGEX> along with their values.
-
+# variable matching <regex> along with their values.
+#;
 
 jq --null-input --arg re "$*" '
         env | with_entries(select( .key | test($re;"i") ))

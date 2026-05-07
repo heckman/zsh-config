@@ -1,52 +1,50 @@
-#!/bin/zsh (for the parsers)
-# zsh function
+#!/bin/zsh (function)
 
+#: x-man [-s] { [<section>] <manpage> | <manpage>.<section> }
 
-# x-man -- handle an x-man-page request
-
-# Sets the terminal title indicating the man page title,
-# its section, and the root of the man tree it is located in.
-# Then it runs man(1) to open the page.
-
-# usage: x-man  x-man-page://<SECTION>/<MANPAGE>
-#        x-man  x-man-page://<MANPAGE>
-#        x-man  <SECTION>/<MANPAGE>
-#        x-man  <MANPAGE>
+# Open a man page via x-man-page.
 #
-#        x-man  x-man-page://<ABSOLUTE_PATH_TO_MANPAGE>
-#        x-man  <ABSOLUTE_PATH_TO_MANPAGE>
+# Normally, it does not send the x-man-page request as per the spec.
+# It can be forced to do so with the `-s` option.
 #
-# If not provided the absolute path to the man page,
-# The MANPATH will be read from ~/.manpath, if it exists.
+# The schema spec (`-s`):  `x-man-page://page`,
+# or if a section is specified:  `x-man-page:/section/page`
 #
+# Default method: `x-man-page://absolute/path/to/manpage/file`
+#
+# This is the default method because the handler of the request
+# has trouble knowing the current session's manpath.
+#;
 
+local usage='
+Usage: m [section] manpage
+       m manpage.section
 
-setopt local_options extended_glob
+Open a man page using the x-man-page schema,
+after first ensuring the man page exists.
+'
 
-# for some reason iTerm2 only includes one / after the schema in the URL
-# so don't count on their being two as there aught to be.
-local url_path=${1##x-man-page:/#}
-local filename=/${url_path##/#}
+local per_spec=0
+[[ ${1-} == -s ]] && per_spec=1 && shift
 
-if ! [[ -f $filename ]]
-then
-	# use a cached manpath if one is available
-	# local cached_manpath
-	# cached_manpath=$(<~/.manpath) 2>/dev/null || cached_manpath=$MANPATH
-
-	filename="$(
-		/usr/bin/man -w -M $(
-			<~/.manpath || print $MANPATH 2>/dev/null
-		) ${${(@s:/:)url_path}:#}
-	)"
-	# local filename="$(/usr/bin/man -w  ${${(@s:/:)${1##x-man-page:/#}}:#})"
-fi
-
-# For a title like "rg(1)   opt.homebrew"
-local page="${filename:t:r}"
-local section="${filename:t:e}"
-local root="${${${${filename%%/man*}%/share}//\//.}#.}"
-
-printf "\033]0;%s\007" "$page($section)   $root"
-/usr/bin/man $filename
-
+case $# {
+# a single argument can specify the section after a .
+1)
+	[[ $1 == *.* ]] && set -- ${1##*.} ${1%%.*} ;&
+2)
+	if ((per_spec))
+	then
+		# url-path = /page or /section/page
+		man -w $1 $2 >/dev/null &&
+			open "x-man-page://${1}${2+/$2}"
+	else
+		# url-path = /absolute/path/to/manpage/file
+		(){
+			! ((?)) && open x-man-page://$1
+		} $(
+			man -w $1 $2
+		)
+	fi;;
+*)
+	print "$usage" >&2 ; return 2;;
+}

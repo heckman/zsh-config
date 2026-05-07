@@ -1,15 +1,30 @@
 #!/bin/zsh
 
-#: shadowed-named-dirs
+readonly usage='
+Usage: shadowed-dirs [-h|--help]
 
-# checks for hashed dirs defind in
-# `rc.d/*-dirs{,.*$ostype*,.*$hostname*}.zsh`
-# for duplicates
-# dir hashes must be in the format of ^\t<hash>\t<name>\t<dir>$
-#
+This script checks for multiple directory hashes
+hashed to the same name in certain files.
+
+It parses `rc.d/*-dirs{,.*$ostype*,.*$hostname*}.zsh`.
+Each dir hash must be on its own line in the format
+/^\t<hash>\t<variable-name>\t<dir>$/.
+
+The <variable-name> is ignored. If the hash was set by the
+variable, then the value reported for <dir> may be incorrect.
+
+Only duplicate hashes are reported.
+
+The `-h or `--help` options do what you would expect.
+'
+
 # NOTE: `hash -dm` does not work in a subshell,
 # so we can't check if any hashed dirs are defined elsewhere
 
+[[ ${1-} == -h || ${1-} == --help ]] && {
+	print $usage
+	exit 0
+}
 
 local ostype=${(L)OSTYPE%%[-0-9]*}
 [[ $ostype == *bsd ]] && ostype=bsd

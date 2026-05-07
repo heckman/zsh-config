@@ -1,27 +1,54 @@
 #!/usr/bin/env zsh
 
+readonly usage='
+Usage: update-extractions [-h|--help]
+
+Calls `extract-functions` to extract specified functions.
+
+Currently, it extracts all functions from the ohmyzsh/macos plugin,
+ascwell as its one dependency from ohmyzsh/lib/functions.zsh.
+Environment variables and aliases are extracted to the same file in `rc.d`.
+
+The `-h or `--help` options do what you would expect.
+'
+
+# Update functions extracted from plugins
+#
+#;
+
 setopt err_exit
+
+[[ $1 == '-h' || $1 == '--help' ]] && {
+	print $usage
+	exit 0
+}
 
 z4h_home="${XDG_CACHE_HOME:-$HOME/.cache}/zsh4humans/v5"
 
 extract=${0:h}/extract-functions
+
 [[ -x $extract ]] || {
 	print "$extract is not executable." >&2
 	exit 1
 }
 
+# Rebuild the functions, replacing existing files,
+# but not removing ones no longer in use.
+# Write aliases and environment variables to an file in `rc.d`.
 print 'Extracting ohmyzsh/macos plugin'
 $extract \
-	--except --output \
+	--force --except --output \
 	$ZDOTDIR/rc.d/062-ohmyzsh.darwin.zsh \
 	-- \
 	$z4h_home/ohmyzsh/ohmyzsh/plugins/macos/macos.plugin.zsh \
 	$ZDOTDIR/functions.darwin/ohmyzsh \
 	tab split_tab vsplit_tab
 
+# Build a single dependency function, and append aliases and
+# environment variablesto to the same file in `rc.d`.
 print 'Extracting ohmyzsh/macos plugin dependencies'
 $extract \
-	--append \
+	--force --append \
 	$ZDOTDIR/rc.d/062-ohmyzsh.darwin.zsh \
 	-- \
 	$z4h_home/ohmyzsh/ohmyzsh/lib/functions.zsh \

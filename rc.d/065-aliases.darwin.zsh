@@ -1,3 +1,21 @@
+#: aliases to custom functions
+
+alias m='x-man'
+alias id='bundle-id'
+alias hide='hide-file'
+alias unhide='unhide-file'
+
+alias alias-target=readalias
+alias Alias='is-alias' # for use as glob qualifier: *(+Alias)
+
+#;
+
+#: system informationq
+# display the items that can run in the backgound
+# filtered by developer
+alias background-developer='sudo sfltool dumpbtm | awk '"'"'/^ *Name/{printf substr($0,23)}/^ *Developer Name/{print " (",substr($0,24),")"}'"'"' | sort -u GI'
+#;
+
 #% JXA -javascript-for-automation
 alias jaxi='echo "COPY/PASTE:"; echo "ObjC.import(\"stdlib\")"; echo "var app = Application.currentApplication();app.includeStandardAdditions = true"; /usr/bin/osascript -il JavaScript'
 #%
@@ -26,11 +44,9 @@ alias cda='(){cd ${"$(alias-target $1)"%/*}}'
 
 alias remove-metadata='/usr/bin/xattr -c'
 
-# from ohmyzsh/plugins/macos/macos.plugin.zsh
+# from ohmyzsh/plugins/macos/macos.plugin.zsh,
+# from which it is extracted elsewhere
 #
-alias hidefiles='defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder'
-alias showfiles='defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder'
+# alias hidefiles='defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder'
+# alias showfiles='defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder'
 #
-# functions from that plugin have been extracted with:
-#
-# $ZDOTDIR/scripts/extract-functions -f $ZDOTDIR/rc.d/macos.plugin.zsh $ZDOTDIR/functions.darwin/ohmyzsh

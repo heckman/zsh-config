@@ -34,8 +34,8 @@ directories+=(
 	bin	XDG_BIN_HOME		~/.local/bin
 
 	# typical locations for user.dirs
-	d	XDG_DESKTOP_DIR		~/Desktop
-	k	XDG_DOCUMENTS_DIR	~/Documents
+	k	XDG_DESKTOP_DIR		~/Desktop
+	d	XDG_DOCUMENTS_DIR	~/Documents
 	y	XDG_DOWNLOAD_DIR	~/Downloads
 	ms	XDG_MUSIC_DIR		~/Music
 	pc	XDG_PICTURES_DIR	~/Pictures

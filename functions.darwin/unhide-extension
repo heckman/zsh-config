@@ -1,7 +1,8 @@
 #!/bin/zsh  (function)
 
-#: unhide-extension
+#: unhide-extension <file>
 
-# Do not hide a file's extension in the Finder
+# Do not hide a <file>'s extension in the Finder.
+#;
 
 SetFile -P -a e $1

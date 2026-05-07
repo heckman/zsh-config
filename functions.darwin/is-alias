@@ -1,10 +1,18 @@
 #!/bin/zsh  (function)
 
-#: is-alias
+#: is-alias <file>
 
-# Return true if the specified path is an alias file,
+# Return true if the specified <file> is an alias,
 # otherwise return false.
+#
+# If <file> is omitted, use the value of $REPLY.
+# This makes it directy available as a glob filter as in:
+#   ls *(e:is-alias:)
+# Note *(+is-alias) wont work, as this form dislikes the -
+# An alias to the function will work in this form, for example:
+#   alias Alias=is-alias
+#   ls *(+Alias)
+#;
 
-
-(( $(GetFileInfo -aa $1 2>/dev/null) ))
+(( $(GetFileInfo -aa ${1:-$REPLY} 2>/dev/null) ))
 

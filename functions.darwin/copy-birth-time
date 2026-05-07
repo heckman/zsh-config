@@ -2,14 +2,14 @@
 
 #: copy-birth-time <source> <target>
 
-# Copy the birth (creation) time from <source> and apply
+# Copy the birth/creation time from <source> and apply
 # it to the creation time of <target>.
 #
 # This can result in the creation time of <target> being later
 # than its other timestamps.
 #
 # The changed time of <target> will be set to the current time.
-
+#;
 
 function copy-birth-time(){
 	((#<2)) && {

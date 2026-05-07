@@ -2,8 +2,8 @@
 
 #: git-branches
 
-# List git branches with their descriptions
-
+# List git branches with their descriptions.
+#;
 
 git branch --list | while IFS= read -r branch
 do

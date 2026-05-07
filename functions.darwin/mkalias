@@ -1,0 +1,57 @@
+#!/bin/zsh  (function)
+
+#: mkalias <original-file> [<alias-file>]
+
+# Create a macOS Alias file. The <original-file> must exist.
+# If <alias-file> is not given, it will be the same as <original>,
+#
+# If <alias-file> exists, it will be appended until a free name is found.
+# If the name ends in a number, it will be incremented until one is found,
+# otherwise, ` alias` will be tried first, then ` 2` appended to that,
+# the the number will be incremented until a free name is found.
+#
+# If <original-file> is an alias, its original file will be used
+# as the original file for the new alias as well.
+#
+# Requires: [alisma](https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/).
+#
+#;
+
+if (( $+commands[alisma] ))
+then
+mkalias() {
+	[[ -n ${1-} ]] || {
+		print -u2 "usage: mkalias <original> <alias>"
+		return 2
+	}
+	local original=$1
+	[[ -e $original ]] || {
+		print -u2 "Error: original not found: $original"
+		return 1
+	}
+	local new_alias=${2-$original}
+	[[ -e $new_alias ]] && {
+		new_alias="$(
+			next-available-filename "$new_alias" "alias"
+		)" || return 1
+	}
+
+	# if original is an alias, use its original
+	# (an alias to an alias will be a broken alias)
+	(( $(GetFileInfo -aa $original 2>/dev/null) )) && {
+		original="$(alisma -p $original)"
+		[[ $original == -1 ]] && return 1
+	}
+
+	new_alias=$(alisma -a "$original" "$new_alias")
+	[[ $new_alias == -1 ]] && return 1
+	return 0
+}
+else
+mkalias(){
+	print -u2 "Error: mkalias requires alisma to be installed."
+	print -u2 "Get it here: <https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/>"
+}
+fi
+
+mkalias $@

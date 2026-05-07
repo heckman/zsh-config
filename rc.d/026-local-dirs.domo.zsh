@@ -13,6 +13,7 @@ directories+=(
 	u	-	~/bin
 	dv	-	~/dev
 	rp	REPOS	~/dev/repos
+	tmp	-	~/dev/temp
 	in	-	~/Incomming
 	ds	-	~/Development
 	sb	-	~/Sandbox

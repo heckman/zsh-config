@@ -3,12 +3,12 @@
 #: find-up <ARGS>
 
 # Wrapper for find(1) that searhes ancestor directories
-# with a relative path (.., ../.., etc.).
+# with a relative path (`..`, `../..`, etc.).
 #
 # By default it searches only their immediate children.
-# but this can be overridden with the -maxdepth option.
+# but this can be overridden with the `-maxdepth` option.
 # <ARGS> are passed directly to find.
-
+#;
 
 local top=..
 local depth=${#${(s:/:)top:a}}

@@ -4,7 +4,7 @@
 
 # Print the contents of the clipboard.
 # Works on a variety of platforms.
-
+#;
 
 if
 	[[ "$OSTYPE" == "darwin"* ]] # MacOS

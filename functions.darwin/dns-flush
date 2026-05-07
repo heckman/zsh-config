@@ -2,9 +2,10 @@
 
 #: dns-flush
 
-# Flush the dns cache
+# Flush the dns cache. And announce it!
 #
-# Pass any argument to silence audionotification
+# Pass any argument to silence audio notification.
+#;
 
 sudo dscacheutil -flushcache
 sudo killall -HUP mDNSResponder

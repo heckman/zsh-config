@@ -2,13 +2,15 @@
 
 #: swap-link <SYMLINK>
 
-# Swaps a symbolic link with its target
+# Swap a symbolic link with its target.
+
 # If the original link was relative, so will the new one be.
-# The target cannot itself be a symbolic link
+# The target cannot itself be a symbolic link.
 #
 # This action is not atomic.
-# !!! NOT THOROUGHLY TESTED !!! MAY CAUSE A MESS !!!
 
+# ! ***NOT THOROUGHLY TESTED---MAY CAUSE A MESS*** !
+#;
 
 local link=${1:a}
 local original_target absolute_target new_link_target

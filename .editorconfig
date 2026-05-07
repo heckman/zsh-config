@@ -14,3 +14,8 @@ max_line_length = 72
 [*.md]
 indent_style = space
 indent_size = 2
+
+[*.json]
+indent_style = space
+indent_size = 4
+

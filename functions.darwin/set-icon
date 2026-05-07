@@ -1,0 +1,63 @@
+
+#!/bin/zsh  (function)
+
+#: set-icon
+
+# Set the icon of a file or directory, from an image file
+# in a predefined icon directory, configurable with the
+# local variable `icon_dir`.
+#
+# ! *** THIS HAS NOT BEEN TESTED AT ALL YET *** !
+#;
+
+local icon_dir="$XDG_DATA_HOME/icons"
+
+
+local target="$1"
+local icon="${2:-$target}"
+local message
+
+[[ -z "$target" ]] {
+	echo "Usage: set-icon <target> [icon]" >&2
+	return 2
+}
+
+[[ ! -e "$target" ]] && {
+	echo "Target '$target' not found." >&2
+	return 1
+}
+
+
+[[ -f "$icon" ]] || {
+	# find the icon by name in the icon directory
+	icon="$(
+		# todo: review this sequence of searches
+		fd --type file -1 "^$icon\.icns$" "$icon_dir" | grep . ||
+		fd --type file -1 "^$icon\." "$icon_dir" | grep . ||
+		fd --type file -1 "^$icon" "$icon_dir" | grep . ||
+		fd --type file -1 "$icon" "$icon_dir" | grep . ||
+		fd --type file --follow -1 "^$icon\.icns$" "$icon_dir" | grep . ||
+		fd --type file --follow -1 "^$icon\." "$icon_dir" | grep . ||
+		fd --type file --follow -1 "^$icon" "$icon_dir" | grep . ||
+		fd --type file --follow -1 "$icon" "$icon_dir" | grep .
+	)" || {
+		echo "No icon found in '$icon_dir' for '$2'" >&2
+		return 1
+	}
+}
+# resolve alias, if it is one of those
+is-alias "$icon" && {
+	icon="$(readalias "$icon")" || {
+		echo "Alias target for '$icon' not found." >&2
+		return 1
+	}
+}
+
+printf "Applying '%s' as icon for '%s'..." ${${icon%.*}:t} $target
+fileicon --quiet set "$target" "$icon" || {
+	print -u2 "Failed to set icon for '$target'."
+	return 1
+}
+printf '%s\n' "OK"
+retun 0
+

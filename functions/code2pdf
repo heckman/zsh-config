@@ -4,13 +4,14 @@
 
 # Print source code, 2 pages per page, with the default fancy-header.
 #
-# The default fancy-header can be specified in ~/.enscriptrc,
+# The default fancy-header can be specified in `~/.enscriptrc`,
 # or it will be the system default: `enscript`.
-# Custom header files should be placed in ~/.enscript
+# Custom header files should be placed in `~/.enscript`
 #
 # Any <options> provided are passed to enscript.
 #
 # Requires: enscript (1.6.6), ps2pdf (ghostscript 9.26)
+#;
 
 # only define this function if we have its dependencies
 (( $+commands[enscript] )) && (( $+commands[ps2pdf] )) && {

@@ -1,0 +1,50 @@
+#!/bin/zsh  (function)
+
+#: alias2symlink [--relative|-r] <alias>
+
+# Replace a macOS Alias file with a symbolic link to its original.
+#
+# With `--relative` (or `-r`) the link will use a relative path,
+# otherwise the path to the original will be absolute.
+#
+# Requires: [alisma](https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/).
+#
+# ! ***WARNING: RELATIVE PATH FEATURE IS NOT THOROUGHLY TESTED*** !
+#;
+
+if (( $+commands[alisma] ))
+then
+alias2symlink() {
+	local relative=0
+	[[ ${1-} == "--relative" || ${1-} == "-r" ]] && {
+		relative=1
+		shift
+	}
+	[[ -n ${1-} ]] || {
+		print -u2 "usage: alias2symlink [--relative|-r] <alias>"
+		return 2
+	}
+	local alias_file=$1 original
+
+	[[ -e $alias_file ]] || {
+		print -u2 "Error: alias file not found: $alias_file"
+		return 1
+	}
+
+	original=$(readalias "$alias_file") || return 1
+
+	((relative)) && {
+		original="$(relative-path "$original" "$alias_file")" ||
+		return 1
+	}
+
+	ln -sf "$original" "$alias_file"
+}
+else
+alias2symlink(){
+	print -u2 "Error: mkalias requires alisma to be installed."
+	print -u2 "Get it here: <https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/>"
+}
+fi
+
+alias2symlink $@

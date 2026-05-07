@@ -1,7 +1,8 @@
 #!/bin/zsh  (function)
 
-#: hide-extension
+#: hide-extension <file>
 
-# Hide a file's extension in the Finder
+# Hide a <file>'s extension in the Finder.
+#;
 
 SetFile -P -a E $1

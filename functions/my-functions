@@ -1,0 +1,73 @@
+#!/bin/zsh (function)
+
+#: zdotdir-functions
+
+# List my functions defined in `$ZDOTDIR/functions*` as markdown.
+#
+# If output is not redirected it will be piped through `mdcat`.
+#
+#;
+
+{
+
+	cat <<-'EOF'
+	# My Zsh Functions
+
+	This file lists the functions defined in `$ZDOTDIR/functions/`
+	and in those directories of `$ZDOTDIR/functions.<match>/`
+	where `<match>` includes the current OS type or hostname.
+	EOF
+
+	# ostype should be one of: darwin linux bsd
+	local ostype=${(L)OSTYPE%%[-0-9]*}
+	[[ $ostype == *bsd ]] && ostype=bsd
+	local hostname=$(hostname -s)
+
+
+	awk -v prefix="$ZDOTDIR/" '
+	FNR==1{
+		path=substr(FILENAME,length(prefix)+1)
+		split(path,parts,"/")
+		if (section!=parts[1]) {
+			section=parts[1]
+			printf("\n\n## %s",section)
+		}
+		printf("\n\n### %s\n\n",parts[2])
+		mid_paragraph=0
+		done=0
+		buf=0
+		next
+	}
+	done{
+		next
+	}
+	/^#:/{
+		sub(/#: */,"")
+		printf("`%s`\n\n",$0)
+		next
+	}
+	/^#? *$/{
+		buf=1
+		next
+	}
+	/^# /{
+		sub(/# */,"")
+		gsub(/</,"`<")
+		gsub(/>/,">`")
+		if(description&&buf) print("")
+		print
+		mid_paragraph=1
+		buf=0
+		next
+	}
+	{
+		done=1
+	}
+
+	' $ZDOTDIR/functions(|.*$ostype*|.*$hostname*)/^_*(N.)
+
+} | {
+
+	[[ -t 1 ]] && mdcat --columns=72 --paginate || cat
+
+}

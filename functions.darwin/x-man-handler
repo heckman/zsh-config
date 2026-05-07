@@ -1,0 +1,48 @@
+#!/bin/zsh (function)
+
+#: x-man [x-man-page://][<section>/]<manpage>|<absolute-path>
+
+# Set the terminal title indicating the man page title,
+# its section, and the root of the man tree it is located in.
+# Then it run man(1) to open the page.
+#
+# If the manpage is not specified by <absolute-path> to the manpage file,
+# then it is searched for in the MANPATH, which is read from `~/.manpath`,
+# if it exists. If it does not exist, then the standard MANPATH is used,
+# which will not include things installed by homebrew, macports, etc.
+#
+# I'm using this to open max pages in a custom iTerm profile,
+# specified by absolute path to avoid MANPATH issues.
+
+
+# for some reason iTerm2 only includes one / after the schema in the URL
+# so don't count on their being two as there aught to be.
+#;
+
+setopt local_options extended_glob
+
+local url_path=${1##x-man-page:/#}
+local filename=/${url_path##/#}
+
+if ! [[ -f $filename ]]
+then
+	# use a cached manpath if one is available
+	# local cached_manpath
+	# cached_manpath=$(<~/.manpath) 2>/dev/null || cached_manpath=$MANPATH
+
+	filename="$(
+		/usr/bin/man -w -M $(
+			<~/.manpath || print $MANPATH 2>/dev/null
+		) ${${(@s:/:)url_path}:#}
+	)"
+	# local filename="$(/usr/bin/man -w  ${${(@s:/:)${1##x-man-page:/#}}:#})"
+fi
+
+# For a title like "rg(1)   opt.homebrew"
+local page="${filename:t:r}"
+local section="${filename:t:e}"
+local root="${${${${filename%%/man*}%/share}//\//.}#.}"
+
+printf "\033]0;%s\007" "$page($section)   $root"
+/usr/bin/man $filename
+

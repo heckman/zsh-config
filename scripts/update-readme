@@ -1,0 +1,44 @@
+#!/usr/bin/env zsh
+
+readonly usage='
+Usage: update-readme
+
+Updates the `$ZDOTDIR/scripts/README.md` file.
+
+Options:
+	-h, --help  Show this very short help message
+'
+
+if [[ $1 == -h || $1 == --help ]]; then
+	echo "$usage"
+	exit 0
+fi
+
+zmodload -i zsh/datetime
+
+setopt extendedglob
+
+scripts=( $ZDOTDIR/scripts/^*.md )
+
+cat <<EOF >| "$ZDOTDIR/scripts/README.md"
+---
+automatically generated: $(print -P '%D{%FT%T%z}')
+script files:
+$(for script ($scripts){print "  - \$ZDOTDIR${script#$ZDOTDIR}"})
+---
+# ZDOTDIR Scripts
+
+These scripts are for building and debugging Zsh startug scripts.
+
+$(
+	print '## In `$ZDOTDIR/scripts/`\n'
+	for script ( $scripts ){
+		print "### ${script:t}"
+		print '\n```'
+		$script --help |
+			awk 'NF {p=1} p' | tac |
+			awk 'NF {p=1} p' | tac
+		print '\n```\n'
+	}
+)
+EOF

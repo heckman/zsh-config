@@ -1,13 +1,15 @@
 #!/bin/zsh function
 
-#: brew-package <command/package>
+#: brew-package <package/command>
 
-# Print the commands provided by the specified package,
-# as well as the package providing the specified command.
+# Print the commands provided by the specified homebrew <package>,
+# and/or the homebrew package providing the specified <command>.
 #
 # Both queries are performed at the same time,
-# With output in the form "package: command"
-
+# searching for the provided term in both packages and commands.
+#
+# Output lines in the form `package: command`.
+#;
 
 local usage='
 Usage: bpkg <command/package>

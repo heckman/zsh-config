@@ -1,0 +1,2 @@
+#compdef x-man
+_man "$@"

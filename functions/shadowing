@@ -3,8 +3,8 @@
 #: shadowing
 
 # Print all functions, commands, and builtins
-# that are shadowed by current aliases and functions
-
+# that are shadowed by current aliases and functions.
+#;
 
 local name
 for name in ${(ouik):-${(@k)aliases} ${(@k)functions[(I)[^_]*]}}

@@ -12,7 +12,7 @@
 #
 # The changed time of <target> will be set to the current time.
 # (I don't know of a way to do otherwise.)
-
+#;
 
 function copy-timestamps(){
 	((#<2)) && {

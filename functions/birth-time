@@ -3,9 +3,8 @@
 #: birth-time <file>
 
 # Print the birth time of a file.
-# Date is formatted as ISO-8601: YYYY-MM-DDTHH:MM:SS±HH:MM
-
-
+# Date is formatted as ISO-8601: `YYYY-MM-DDTHH:MM:SS±ZZ:ZZ`.
+#;
 
 ((#)) || {
 	print -u2 "Usage: birth-time <file>"

@@ -7,7 +7,7 @@
 # birth time if it is earlier than its new modified time.
 #
 # The changed time of <target> will be set to the current time.
-
+;
 
 function copy-modified-time(){
 	((#<2)) && {

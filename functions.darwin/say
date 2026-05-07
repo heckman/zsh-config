@@ -1,14 +1,17 @@
 #!/bin/zsh  (function)
 
-#: say
+#: say <args>
 
-# Wrap the say command to hide
-# the peculiar diagnostic output
+# Run the say command with the provided <args>, and filter its output
+# to hide the peculiar diagnostic output that it spews to stderr.
+#;
+
 command say $@ 2> >(
-        grep -vE "^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d\d\d say\[\d+:\d+] '" >&2
+        grep -vE "^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} say\[\d+:\d+\] '" >&2
 )
 
 # /usr/bin/say  prints this to stderr every time it runs:
+# (specifying a voice seems to prevent the output, at least most of the time)
 #
 # 2026-05-01 02:02:53.542 say[39629:515248] 'Dock' is running
 # 2026-05-01 02:02:53.542 say[39629:515248] 'Setup Assistant' is not running

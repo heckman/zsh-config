@@ -1,7 +1,8 @@
 #!/bin/zsh  (function)
 
-#: hide-file
+#: hide-file <file>
 
-# Hide a file in the Finder
+# Hide a <file> in the Finder.
+#;
 
 SetFile -P -a V $1

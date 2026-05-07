@@ -3,15 +3,15 @@
 #: to-us-date [<iso-date>]
 
 # Print the supplied ISO 8601-formatted date
-# in the format MM/DD/YYYY HH:MM:SS[.NNNNNNNNN] ETC±HH:MM
+# in the format `MM/DD/YYYY HH:MM:SS[.NNNNNNNNN] ETC±HH:MM`
 #
-# Note that an ISO 0601 timezone like -04:00 will be
-# converted to ETC+04:00 (note the sign change)
-# This format can be used to set the TZ environment variable.
+# Note that an ISO 0601 timezone like `-04:00` will be
+# converted to `ETC+04:00`. (Note the sign change.)
+# This format can be used to set the `TZ` environment variable.
 #
 # If the date is not provided as an argument,
 # it will be read from stdin.
-
+#;
 
 {((#))&&echo "$*"||cat}|perl -ne 's/^(\d+)-(\d+)-(\d+)[T ]([\d:]+)([.,](\d+))? ?([+-])([\d:]+)$/sprintf("%02d\/%02d\/%04d %s%s%s ETC%s%s",$2,$3,$1,$4,($5eq""?"":"."),$6,($7eq"-"?"+":"-"),$8)/e?print:exit(1)' && return
 print -u2 "Error: cannot parse date"

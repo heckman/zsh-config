@@ -1,11 +1,16 @@
 #!/bin/zsh
 
-readonly usage='Usage: list-aliases [OPTIONS] [LIST]
+readonly usage='
+Usage: list-aliases [OPTIONS] [LIST]
+
+Print aliases defined in .zshrc and the files it sources.
+This is done by tracing the execution of the scripts, and
+parsing for alias definitions.
 
 LIST:
   dup   Only print aliases that are defined more than once. (Default)
   all   Print all definitions of all aliases, highlighting duplicates.
-  def   Only print the last definition of each alias,
+  def   Only print the final definition of each alias,
         without reporting duplicate definitions.
 
 OPTIONS:
@@ -27,6 +32,8 @@ OPTIONS:
       --table         print as a tab-separated table, also sets -C -T -f
                       (which can be changed with -c -t and -F),
                       and makes the default list `all`
+
+  -h, --help          print this help
 
 Using the upper-case and lower-case options of the same letter will
 result in unexpected behaviour, as the options are not parsed in a
@@ -53,7 +60,9 @@ zparseopts -D -E -M -A opts \
 	-file f=-file \
 	-no-file F=-no-file \
         -aliases=assfmt -alias=-aliases \
-	-table=tablefmt
+	-table=tablefmt \
+	-all a=-all \
+	-definitions d=-definitions
 
 # print -- ${(kv)opts[@]}
 # print -- $ass
@@ -85,6 +94,8 @@ for opt val ( "${(kv)opts[@]}" ) case $opt {
 --no-tail)  gawkopts+=( -v tail=0 );;
 --file)     gawkopts+=( -v file=1 );;
 --no-file)  gawkopts+=( -v file=0 );;
+--all)         set -- all;;
+--definitions) set -- def;;
 }
 
 # parse LIST argument

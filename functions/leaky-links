@@ -9,7 +9,7 @@
 # Returns the number of leaks found.
 #
 # Returns 255 on an actual error.
-
+#;
 
 setopt local_options err_return
 

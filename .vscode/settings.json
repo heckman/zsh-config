@@ -1,3 +1,11 @@
 {
-	"editor.detectIndentation": false
+    "editor.detectIndentation": false,
+    "[markdown]": {
+        "rewrap.wrappingColumn": 54,
+        "editor.rulers": [50, 66, 72, 80]
+    },
+    "[shellscript]": {
+        "rewrap.wrappingColumn": 60,
+        "editor.rulers": [64, 72, 80]
+    }
 }

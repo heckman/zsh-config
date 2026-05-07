@@ -3,8 +3,8 @@
 #: cd-target <symlink>
 
 # Change directory to the directory containing
-# the target of the specified symlink
-
+# the target of the specified symlink.
+#;
 
 [[ -n ${1-} ]] || {
 	print -u2 "Usage: cd-target <symlink>"

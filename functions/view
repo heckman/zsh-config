@@ -1,9 +1,9 @@
 #!/bin/zsh (function)
 
-#: view [path]
+#: view [<path>]
 
-# View contents of a file or directory (defaults to .)
-
+# View contents of a file or directory. (<path> defaults to `.`)
+#;
 
 # [[ ${1-} == -- ]] && shift || {
 # 	[[ ${1-} == -<-> ]] && {
