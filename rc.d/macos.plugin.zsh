@@ -1,1 +1,1 @@
-../_ohmtzsh_plugins/macos/macos.plugin.zsh
+../_ohmyzsh_plugins/macos/macos.plugin.zsh
