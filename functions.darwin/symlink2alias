@@ -40,6 +40,7 @@ else
 symlink2alias(){
 	print -u2 "Error: alias2symlink requires alisma to be installed."
 	print -u2 "Get it here: <https://eclecticlight.co/taccy-signet-precize-alifix-utiutility-alisma/>"
+	return 69 # EX_UNAVAILABLE
 }
 fi
 

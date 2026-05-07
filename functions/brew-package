@@ -22,7 +22,7 @@ Results are in the form "package: command"
 
 (( ${+HOMEBREW_PREFIX} )) || {
 	echo "Homebrew not installed" >&2
-	return 1
+	return 69
 }
 
 (( # == 1 )) && [[ $1 != -* ]] || { print $usage; return 2; }
