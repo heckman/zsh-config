@@ -23,10 +23,11 @@ export VISUAL=$EDITOR
 
 
 
-#: history -- handled internally by z4h
-# HISTFILE=$ZDOTDIR/.zsh_history
+#: history -- most history settings handled internally by z4h
+HISTFILE=$ZDOTDIR/private/.zsh_history
 # # Just in case: If the parent directory doesn't exist, create it.
-# [[ -d $HISTFILE:h ]] || mkdir -p $HISTFILE:h
+[[ -d $HISTFILE:h ]] || mkdir -p $HISTFILE:h
+
 # # Max number of entries to keep in history file.
 # SAVEHIST=$(( 100 * 1000 ))      # Use multiplication for readability.
 # # Max number of history entries to keep in memory.
