@@ -1,1 +1,1 @@
-../private//066-aliases.domo.zsh
+../private/domo-aliases.zsh
