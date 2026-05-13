@@ -38,7 +38,7 @@ unless otherwise noted.
   `fpath`. All files within not starting with a `_`
   are autoloaded. The same go for subdirectories, next
   on the `fpath`. They are for functions extracted
-  from plugins.
+  from plugins and other sources.
 - `functions.darwin` is just like functions, but only
   sourced by MacOS systems. It contains the
   subdirectory `ohmyzsh` which contains functions
