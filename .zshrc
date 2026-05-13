@@ -147,7 +147,7 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 	# for me, should be one of: darwin linux bsd
 	local ostype=${(L)OSTYPE%%[-0-9]*}
 	[[ $ostype == *bsd ]] && ostype=bsd
-	local hostname=$(hostname -s)
+	local hostname=${$(hostname -s)%%-<->}
 	# this should be set but we will make sure because we use it
 	setopt extended_glob
 
