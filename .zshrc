@@ -58,6 +58,7 @@ zstyle ':z4h:ssh:*'                   enable 'no'
 # up-to-date. Cloned files can be used after `z4h init`. This is just an
 # example. If you don't plan to use Oh My Zsh, delete this line.
 z4h install ohmyzsh/ohmyzsh || return
+z4h install heckman/macOS-alias-utils || return
 
 # fpath needs to be set before `z4h init`
 # inlcude some likely priority locations
