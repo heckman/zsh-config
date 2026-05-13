@@ -8,3 +8,7 @@
 
 /_
 /private
+
+# subdirecties of the functions directories
+# are populated by /scripts/update-extractions
+/functions*/*/
