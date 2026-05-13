@@ -2,6 +2,7 @@
 
 readonly usage='
 Usage: extract-functions [OPTIONS] SOURCEFILE DESTDIR [FUNCTIONS...]
+       extract-functions --help|-h
 
 Sources SOURCEFILE. Writes functions and completions to DESTDIR,
 and write alias and environment definitions to stdout, or to a file
@@ -27,6 +28,7 @@ included in the output.
 When the --path (or -p) option is used, the path will be set to '\''$PATH'\''
 before the file is sourced, so commands within will require absolute paths.
 
+If the only argument is --help (or -h), print this help and exit.
 '
 
 setopt nounset noclobber
@@ -34,7 +36,7 @@ setopt nounset noclobber
 # default options
 unset help track_path output overwrite except
 
-while [[ $1 == -* ]]
+while [[ ${1-} == -* ]]
 do case $1 {
 	-f|--force)
 		setopt clobber
@@ -66,17 +68,19 @@ do case $1 {
 		break ;;
 }
 done && [[ -v 2 && -f $1  && ( -d $2 || ! -e $2 ) ]] || {
-	(( ${+help} )) || {
-		print "Error!" >&2
-		[[ -v 2 ]] || print "Insufficient arguments!" >&2
-		[[ -f ${1-} ]] || print "No source file: $1" >&2
-		[[ -d $2 || ! -e $2 ]] || print "Not a directory: $2" >&2
-	}
 	(( ${+help} )) && {
 		print $usage
 		exit 0
 	}
-	print -u2 $usage
+	print -nu2 "Error: "
+	if [[ ! -v 2 ]]
+	then print -u2 "Insufficient arguments."
+	elif [[ ! -f ${1-} ]]
+	then print -u2 "No source file: $1"
+	elif [[ -e $2 && ! -d $2  ]]
+	then print -u2 "Not a directory: $2"
+	else print -u2 "Unknown error. ($1, $2)"
+	fi
 	exit 2
 }
 

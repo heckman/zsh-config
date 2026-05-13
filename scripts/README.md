@@ -1,6 +1,7 @@
 ---
-automatically generated: 2026-05-07T14:28:20-0400
+automatically generated: 2026-05-08T00:21:05-0400
 script files:
+  - $ZDOTDIR/scripts/copy-completion
   - $ZDOTDIR/scripts/extract-functions
   - $ZDOTDIR/scripts/list-duplicate-aliases
   - $ZDOTDIR/scripts/list-duplicate-dir-hashes
@@ -13,10 +14,30 @@ These scripts are for building and debugging Zsh startug scripts.
 
 ## In `$ZDOTDIR/scripts/`
 
+### copy-completion
+
+```
+Usage: copy-completion [OPTIONS] [--] SOURCEFILE DESTDIR
+
+Copy SOURCEFILE to DESTDIR, up until the first occcurrence of `compinit`.
+
+Hopefully this will leave the completion functions intact,
+and only remove the commands that enable the completions.
+
+Options:
+
+-f, --force     clobber existing files in DESTDIR
+-h, --help	print this help and exit
+
+Options cannot be chained.
+
+```
+
 ### extract-functions
 
 ```
 Usage: extract-functions [OPTIONS] SOURCEFILE DESTDIR [FUNCTIONS...]
+       extract-functions --help|-h
 
 Sources SOURCEFILE. Writes functions and completions to DESTDIR,
 and write alias and environment definitions to stdout, or to a file
@@ -41,6 +62,8 @@ included in the output.
 
 When the --path (or -p) option is used, the path will be set to '$PATH'
 before the file is sourced, so commands within will require absolute paths.
+
+If the only argument is --help (or -h), print this help and exit.
 
 ```
 

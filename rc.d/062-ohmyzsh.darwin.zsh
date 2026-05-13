@@ -1,4 +1,4 @@
-### {{{ auto-generated 2026-05-06T10:32:45-04:00 from
+### {{{ auto-generated 2026-05-12T21:46:50-04:00 from
 #:: ~/.cache/zsh4humans/v5/ohmyzsh/ohmyzsh/plugins/macos/macos.plugin.zsh
 # by $ZDOTDIR/functions/extract-functions
 

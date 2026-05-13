@@ -1,0 +1,88 @@
+#!/bin/zsh -f
+
+readonly usage='
+Usage: copy-completions [OPTIONS] [--] SOURCEFILE DESTDIR
+
+Copy SOURCEFILE to DESTDIR, up until the first occcurrence of `compinit`.
+
+Hopefully this will leave the completion functions intact,
+and only remove the commands that enable the completions.
+
+Options:
+
+-f, --force     clobber existing files in DESTDIR
+-h, --help	print this help and exit
+
+Options cannot be chained.
+
+'
+
+setopt nounset noclobber
+
+# default options
+unset help overwrite
+
+while [[ $1 == -* ]]
+do case $1 {
+	-f|--force)
+		setopt clobber
+		shift;;
+	-h|--help)
+		help=true
+		false
+		break ;;
+	--)
+		shift
+		break ;;
+	*)
+		print "Error: unknown option: $1" >&2
+		false
+		break ;;
+}
+done && [[ -v 2 && -f $1  && ( -d $2 || ! -e $2 ) ]] || {
+	(( ${+help} )) && {
+		print $usage
+		exit 0
+	}
+		(( ${+help} )) && {
+		print $usage
+		exit 0
+	}
+	print -nu2 "Error: "
+	if [[ ! -v 2 ]]
+	then print -u2 "Insufficient arguments."
+	elif [[ ! -f ${1-} ]]
+	then print -u2 "No source file: $1"
+	elif [[ -e $2 && ! -d $2  ]]
+	then print -u2 "Not a directory: $2"
+	else print -u2 "Unknown error. ($1, $2)"
+	fi
+	exit 2
+}
+
+sourcefile=$1
+target_dir=$2
+
+mkdir -p $target_dir || {
+	print "Could not create $target_dir" >&2
+	exit 1
+}
+timestamp=
+
+awk \
+	-v d="$(/bin/date -Iseconds)" \
+	-v f="$(sed "s:^$HOME:~:" <<< ${sourcefile:A})" \
+'
+BEGIN{ header=sprintf("# generated %s\n# from %s\n\n", d, f) }
+/compinit/{ exit }
+/^[[:space:]]*#|^[[:space:]]*$/{ print; next }
+!headerred{ print(header); headerred=1 }
+{ print }
+
+' $sourcefile > $target_dir/${sourcefile:t}
+
+
+
+
+
+
