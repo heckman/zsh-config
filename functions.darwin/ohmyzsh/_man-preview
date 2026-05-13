@@ -1,9 +1,0 @@
-#compdef man-preview
-
-# generated 2026-05-06T10:32:45-04:00
-# from line 280 of
-# ~/.cache/zsh4humans/v5/ohmyzsh/ohmyzsh/plugins/macos/macos.plugin.zsh
-
-_man-preview(){
-	_man $@
-}
