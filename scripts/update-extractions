@@ -67,10 +67,10 @@ $extract_functions \
 	$ZDOTDIR/functions.darwin/ohmyzsh \
 	open_command && print 'OK'
 
-# Copy scripts from heckman/macOS-alias-utils
-print -n 'Copying scripts from `heckman/macOS-alias-utils`...'
+# Copy functions from heckman/macOS-alias-utils
+print -n 'Copying functions from `heckman/macOS-alias-utils`...'
 rm -rf $ZDOTDIR/functions.darwin/macOS-alias-utils &&
-	cp -r $z4h_home/heckman/macOS-alias-utils/scripts \
+	cp -r $z4h_home/heckman/macOS-alias-utils/functions \
 		$ZDOTDIR/functions.darwin/macOS-alias-utils &&
 	print 'OK'
 
