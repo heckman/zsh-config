@@ -17,6 +17,6 @@ directories+=(
 
 	movies	MOVIES_DIR	~/Shows/Movies
 	tv	TV_DIR		~/Shows/TV
-	onair	ONAIR_DIR	~/Shows/TV\ currently\ airing
+	onair	ONAIR_DIR	~/Shows/TV\ Airing
 
 )

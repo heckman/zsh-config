@@ -42,12 +42,12 @@ directories+=(
 	k	XDG_DESKTOP_DIR		~/Desktop
 	d	XDG_DOCUMENTS_DIR	~/Documents
 	y	XDG_DOWNLOAD_DIR	~/Downloads
-	ms	XDG_MUSIC_DIR		~/Music
-	pc	XDG_PICTURES_DIR	~/Pictures
+	m	XDG_MUSIC_DIR		~/Music
+	ph	XDG_PICTURES_DIR	~/Pictures
 	p	XDG_PROJECTS_DIR	~/Projects
-	pb	XDG_PUBLICSHARE_DIR	~/Public
+	pub	XDG_PUBLICSHARE_DIR	~/Public
 	tpl	XDG_TEMPLATES_DIR	~/Templates
-	vid	XDG_VIDEOS_DIR		~/Videos
+	v	XDG_VIDEOS_DIR		~/Videos
 
 	# typical locations I use
 	bak	-			~/Backups
@@ -60,7 +60,7 @@ directories+=(
 	# other named directories I tend to use on every machine
 	repos	REPOS	~/Repos
 	local	-	~/.local
-	zdd	-	$ZDOTDIR
+	z	-	$ZDOTDIR
 
 	# some commonly mounted network drives
 	movies	MOVIES_DIR	/Volumes/admin/Shows/Movies

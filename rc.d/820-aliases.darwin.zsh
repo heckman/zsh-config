@@ -54,3 +54,19 @@ alias remove-metadata='/usr/bin/xattr -c'
 # alias hidefiles='defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder'
 # alias showfiles='defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder'
 #
+
+
+#::: Applications
+#    ============
+#: Browsers
+alias chrome='"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"'
+alias firefox='/Applications/Firefox.app/Contents/MacOS/firefox'
+
+#;
+#: Editors
+alias    typora='open -a Typora'
+alias        tp='open -a Typora'
+alias panwriter='open -a PanWriter'
+alias        pw='open -a PanWriter'
+alias        tm='/opt/homebrew/bin/mate'
+#;

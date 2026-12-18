@@ -6,6 +6,7 @@
 /.zcompdump*
 /.zcompcache
 /.zsh_history
+/.zcalc_history
 
 /_
 /private
