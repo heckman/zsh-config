@@ -5,21 +5,24 @@ alias id='bundle-id'
 alias hide='hide-file'
 alias unhide='unhide-file'
 
+alias unquarantine='sudo xattr -rd com.apple.quarantine'
+
 alias alias-target=readalias
 alias Alias='is-alias' # for use as glob qualifier: *(+Alias)
 
 #;
 
-#: system informationq
+#: system information
 # display the items that can run in the backgound
 # filtered by developer
 alias background-developer='sudo sfltool dumpbtm | awk '"'"'/^ *Name/{printf substr($0,23)}/^ *Developer Name/{print " (",substr($0,24),")"}'"'"' | sort -u GI'
 #;
 
-#% JXA -javascript-for-automation
+#: JXA -javascript-for-automation
 alias jaxi='echo "COPY/PASTE:"; echo "ObjC.import(\"stdlib\")"; echo "var app = Application.currentApplication();app.includeStandardAdditions = true"; /usr/bin/osascript -il JavaScript'
-#%
 alias jxa='/usr/bin/osascript -ss -l JavaScript'
+#;
+
 
 alias plb=/usr/libexec/PlistBuddy
 

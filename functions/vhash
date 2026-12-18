@@ -1,0 +1,13 @@
+#!/bin/zsh (function)
+
+#: vhash <FILE>
+
+# version-hash for a file.
+# guarranteed to be 6 url-friendly characters.
+#;
+
+printf '%08x' $(cksum $1 | awk '{print $1}') |
+xxd -r -p |
+base64 |
+tr '+/' '-_' |
+tr -d '='

@@ -1,0 +1,22 @@
+
+#!/bin/zsh (function)
+
+#: hardcover <query>
+
+# Execute a GraphQL query against the hardcover.app API.
+
+local endpoint=https://api.hardcover.app/v1/graphql
+
+[[ -n "${1-}" ]] || {
+	print -u2 "Usage: hardcover <query>"
+	return 2
+}
+[[ -n "${HARDCOVER_BEARER_TOKEN-}" ]] || {
+	print -u2 "Error: HARDCOVER_BEARER_TOKEN environment variable is not set."
+	return 2
+}
+
+graphqurl $endpoint \
+	-H "Authorization: Bearer ${HARDCOVER_BEARER_TOKEN#Bearer }" \
+	--query "$1"
+

@@ -8,7 +8,7 @@ Usage: update-extractions [-h|--help]
 Calls `extract-functions` to extract specified functions.
 
 Currently, it extracts all functions from the ohmyzsh/macos plugin,
-ascwell as its one dependency from ohmyzsh/lib/functions.zsh.
+as well as its one dependency from ohmyzsh/lib/functions.zsh.
 Environment variables and aliases are extracted to the same file in `rc.d`.
 
 The `--help` (or `-h`) option does what you would expect.

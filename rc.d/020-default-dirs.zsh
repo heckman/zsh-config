@@ -24,11 +24,16 @@ directories+=(
 #       where HASH or VARIABLE_NAME may be - meaning none.
 #       If both are -, the entry is ignored.
 
-	# default locations for official XDG dirs
+	# default locations for official XDG Base Directories
 	cfg	XDG_CONFIG_HOME		~/.config
 	data	XDG_DATA_HOME		~/.local/share
 	state	XDG_STATE_HOME		~/.local/state
 	cache	XDG_CACHE_HOME		~/.cache
+
+	# official XDG dirs that I don't use
+	#   XDG_RUNTIME_DIR  /run/user/$UID (on systemd)
+	#   XDG_DATA_DIRS    /usr/local/share:/usr/share
+	#   XDG_CONFIG_DIRS  /etc/xdg
 
 	# typical location for this unnoficial one
 	bin	XDG_BIN_HOME		~/.local/bin
@@ -39,8 +44,8 @@ directories+=(
 	y	XDG_DOWNLOAD_DIR	~/Downloads
 	ms	XDG_MUSIC_DIR		~/Music
 	pc	XDG_PICTURES_DIR	~/Pictures
-	pb	XDG_PUBLICSHARE_DIR	~/Public
 	p	XDG_PROJECTS_DIR	~/Projects
+	pb	XDG_PUBLICSHARE_DIR	~/Public
 	tpl	XDG_TEMPLATES_DIR	~/Templates
 	vid	XDG_VIDEOS_DIR		~/Videos
 

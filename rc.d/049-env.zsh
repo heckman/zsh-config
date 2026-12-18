@@ -41,3 +41,10 @@ export LEDGER_FILE=/Users/erik/Personal/finances/Ledger/current.journal
 export HLEDGER_DIR=/Users/erik/Personal/finances/Ledger
 #;
 
+#: sops
+# for encrypting files with sops, useful for secrets in git repose, etc.
+# See https://github.com/mozilla/sops
+#
+# private keys for recipients in files:  ~/.config/sops/age/keys.txt ~/.ssh/id_ed25519
+export SOPS_AGE_RECIPIENTS="age1qt9g89nx8y2dyglnmlt670jn05y3u6lk3tsaejjpnj4cwjzv9uvqlevesq,ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID5e5kCt+vtiPBxsHt1N1nSpsOM4HwCDOov1+yzbZy+E erik@domo-20251105"
+#;

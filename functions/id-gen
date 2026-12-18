@@ -1,0 +1,27 @@
+#!/bin/zsh (function)
+
+#: id-gen
+
+#  Generate a random ID like:
+#    deluno-tikudi-nohola  luwebu-lotilu-mobidi  fiduse-muboho-belori
+#    beyowa-buposa-yefaju  fadipu-lenaka-tonugu  hatali-wugobi-saluvo
+#    pafewe-vugudo-belole  vekako-wocevo-mimeya  yebifa-hobini-nubeje
+#
+#  Featrues:
+#   - consonant-vowel pattern is pronounceable
+#   - provides collision entropy of 58.4148 bits
+#     at 1 million IDs odds of a clash is 1 in 768,486
+
+setopt localoptions no_multibyte
+local bytestring c=bcdfghjklmnprstvwy v=aeiou
+zmodload zsh/system
+sysread -s 18 bytestring < /dev/urandom
+local char_array=("${(s..)bytestring}")
+local i char_c char_v
+for i ({1..9}) {
+	char_c=${char_array[i*2-1]}
+	char_v=${char_array[i*2]}
+	print -n ${c[#char_c%18+1]}${v[#char_v%5+1]}
+	(( i == 3 || i == 6 )) && print -n -- -
+}
+print

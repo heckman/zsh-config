@@ -1,0 +1,76 @@
+#!/bin/zsh (function)
+
+#: abs
+
+# Access API of Audiobookshelf, and pretty-print the response.
+# Requires jq and glow.
+#
+# Usage: abs ENDPOINT [METHOD [DATA]]
+#
+# METHOD defaults to GET, but can be any HTTP method supported by curl.
+# If ENDPOINT does not start with /, it will be prepended with /api/
+#
+# If METHOD is POST, PUT, or PATCH, then DATA must be valid JSON.
+#
+# The following variables must be set in the environment:
+#
+#  ABS_SERVER  Fully qualified URL, e.g. https://mozo.local:13378
+#  ABS_TOKEN   Bearer token for server, make one at:
+#              $ABS_SERVER/audiobookshelf/config/api-keys
+#
+#;
+
+local EX_NOINPUT=66 EX_DATAERR=65 EX_UNAVAILABLE=69
+
+local endpoint=${${1%%[^/]*}:-/api/}${1#/}
+local method=${(U)2:-GET}
+
+local var
+for var ( ABS_SERVER ABS_TOKEN )
+	[[ -n ${(P)var} ]] || {
+		print -u2 Error: $var not set
+		return $EX_NOINPUT
+	}
+
+local curl_opts=(
+	--silent
+	--show-error
+	--write-out "\n%{http_code}"
+	--header "Authorization: Bearer $ABS_TOKEN"
+	--request $method
+)
+case $method in POST|PUT|PATCH) # unsure if PUT is ever used by API
+	local data=${3-}
+	[[ -n $data ]] || {
+		print -u2 "Error: $method requires DATA argument"
+		return $EX_NOINPUT
+	}
+	<<< $data | jq empty >/dev/null || {
+		print -u2 "Error: DATA argument must be valid JSON"
+		return $EX_DATAERR
+	}
+	curl_opts+=(
+		--header "Content-Type: application/json"
+		--data $data
+	)
+	;;
+esac
+
+local response_and_status response_status response
+
+# abort if curl fails, e.g. if the server is unavailable
+response_and_status="$(curl $curl_opts "${ABS_SERVER}${endpoint}")" || return $?
+
+response_status="$(tail -1 <<< $response_and_status)"
+response="$(<<< $response_and_status sed '$d')"
+
+[[ $response_status == 200 ]] || {
+	print -u2 "Audiobookshelf respondeded with error status $response_status:"
+	<<< $response | glow >&2 # error message is HTML
+	return $EX_UNAVAILABLE
+}
+
+# if jq can't parse the response, just print it--it's probably (literally) OK
+<<< $response jq --compact-output . 2>/dev/null || print $response >&2
+
+

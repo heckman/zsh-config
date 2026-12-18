@@ -2,7 +2,27 @@
 
 #: webloc2url <webloc-file>
 
-# Print the URL of a <webloc-file>. (Web Location file: `.webloc`.)
+# Convert a .webloc file to a .url file, written to stdout.
 #;
 
-/usr/libexec/PlistBuddy -c "Print URL"
+local webloc
+for webloc ($@) {
+	[[ -e $webloc ]] || {
+		print -u2 "$webloc does not exist."
+		return 1
+	}
+
+	local url_file="${webloc:r}.url"
+	[[ -e $url_file ]] && {
+		print -u2 "$url_file already exists."
+		return 1
+	}
+
+	local url
+	url="$(/usr/libexec/PlistBuddy -c 'Print URL' $webloc | grep . )" || {
+		print -u2 "No URL found in $webloc."
+		return 1
+	}
+
+	print "[InternetShortcut]\nURL=$url" > $url_file
+}

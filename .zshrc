@@ -20,8 +20,14 @@ zstyle ':z4h:bindkey' keyboard  'mac'
 # > perhaps it does whenever it is available?
 # zstyle ':z4h:' start-tmux command tmux -u new -A -D -t z4h
 
+
+# This disables tmux entirely
+zstyle ':z4h:' start-tmux no
+
 # Whether to move prompt to the bottom when zsh starts and on Ctrl+L.
-zstyle ':z4h:' prompt-at-bottom 'yes'
+# zstyle ':z4h:' prompt-at-bottom 'yes'
+# prompt-at-bottom only works with tmux, so make this alias,
+alias clear=z4h-clear-screen-soft-bottom
 
 # Mark up shell's output with semantic information.
 zstyle ':z4h:' term-shell-integration 'yes'
@@ -66,6 +72,7 @@ fpath=(
 	$ZDOTDIR/functions(N) # personal functions (all autoloaded)
 	$ZDOTDIR/functions/*(N/) # imported from plugins (all autoloaded)
 	~/.local/share/zsh/site-functions(N)
+	$HOMEBREW_PREFIX/share/zsh-completions(N)
 	$fpath
 )
 

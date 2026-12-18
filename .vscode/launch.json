@@ -1,0 +1,44 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:zsh}/_z4h/heckman/macOS-alias-utils",
+            "name": "Debug readalias (_z4h/heckman/macOS-alias-utils)",
+            "target": "readalias",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug readalias (_z4h/heckman/macOS-alias-utils)"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:zsh}/_z4h/heckman/macOS-alias-utils",
+            "name": "Release readalias (_z4h/heckman/macOS-alias-utils)",
+            "target": "readalias",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release readalias (_z4h/heckman/macOS-alias-utils)"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:zsh}/_z4h/heckman/macOS-alias-utils",
+            "name": "Debug mkalias (_z4h/heckman/macOS-alias-utils)",
+            "target": "mkalias",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug mkalias (_z4h/heckman/macOS-alias-utils)"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:zsh}/_z4h/heckman/macOS-alias-utils",
+            "name": "Release mkalias (_z4h/heckman/macOS-alias-utils)",
+            "target": "mkalias",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release mkalias (_z4h/heckman/macOS-alias-utils)"
+        }
+    ]
+}
