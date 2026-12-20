@@ -7,6 +7,13 @@ typeset -a editors=(code cot mate nvim)
 export EDITOR='vim'
 export PAGER='less'
 
+# Disable pagers when stdout is not a terminal (e.g., Cline commands, scripts, pipes)
+if [[ ! -t 1 ]]
+then
+	export PAGER=cat
+	export GIT_PAGER=cat
+fi
+
 
 if [[ -z ${SSH_CONNECTION-} ]] && [[ $OSTYPE == 'darwin' ]]
 then
