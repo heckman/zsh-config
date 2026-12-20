@@ -34,12 +34,15 @@
 	local -A anonymous
 
 	# export the variables, if the dirs exist
+	# ( also check the for the dir in lower-case )
 	# ( use local temporary variables in place of _ )
 	for hsh var dir ( $directories ) {
 		# don't check for existance for external mounts
 		case $dir in
 		/(mnt|run|media|var|Volumes)/*|//*|*:*) ;;
-      		*) [[ -d $dir ]] || continue ;;
+      		*) [[ -d $dir ]] || {
+			[[ -d ${(L)dir} ]] && dir=${(L)dir}
+		} ||continue ;;
 		esac
 		if [[ $var == - ]]
 		then anonymous[$hsh]=$dir

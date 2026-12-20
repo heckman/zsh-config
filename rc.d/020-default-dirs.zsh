@@ -25,7 +25,7 @@ directories+=(
 #       If both are -, the entry is ignored.
 
 	# default locations for official XDG Base Directories
-	cfg	XDG_CONFIG_HOME		~/.config
+	c	XDG_CONFIG_HOME		~/.config
 	data	XDG_DATA_HOME		~/.local/share
 	state	XDG_STATE_HOME		~/.local/state
 	cache	XDG_CACHE_HOME		~/.cache
@@ -38,34 +38,34 @@ directories+=(
 	# typical location for this unnoficial one
 	bin	XDG_BIN_HOME		~/.local/bin
 
-	# typical locations for user.dirs
-	k	XDG_DESKTOP_DIR		~/Desktop
-	d	XDG_DOCUMENTS_DIR	~/Documents
-	y	XDG_DOWNLOAD_DIR	~/Downloads
-	m	XDG_MUSIC_DIR		~/Music
-	ph	XDG_PICTURES_DIR	~/Pictures
-	p	XDG_PROJECTS_DIR	~/Projects
-	pub	XDG_PUBLICSHARE_DIR	~/Public
-	tpl	XDG_TEMPLATES_DIR	~/Templates
-	v	XDG_VIDEOS_DIR		~/Videos
+	# typical locations for user.dirs (capitalized)
+	k	XDG_DESKTOP_DIR		~/desktop
+	d	XDG_DOCUMENTS_DIR	~/documents
+	y	XDG_DOWNLOAD_DIR	~/downloads
+	mus	XDG_MUSIC_DIR		~/music
+	pic	XDG_PICTURES_DIR	~/pictures
+	p	XDG_PROJECTS_DIR	~/projects
+	pub	XDG_PUBLICSHARE_DIR	~/public
+	tpl	XDG_TEMPLATES_DIR	~/templates
+	vid	XDG_VIDEOS_DIR		~/videos
 
 	# typical locations I use
-	bak	-			~/Backups
-	cld     -			~/Cloud
-	img     -			~/Images
-	mov     -			~/Movies
-	tmp     -			~/Temp
-	scn     -			~/Scans
+	bak	-			~/backups
+	cld     -			~/cloud
+	img     -			~/images
+	mov     -			~/movies
+	tmp     -			~/temp
+	scn     -			~/scans
 
 	# other named directories I tend to use on every machine
-	repos	REPOS	~/Repos
-	local	-	~/.local
+	r	REPOS	~/repos
+	l	-	~/.local
 	z	-	$ZDOTDIR
 
 	# some commonly mounted network drives
-	movies	MOVIES_DIR	/Volumes/admin/Shows/Movies
-	tv	TV_DIR		/Volumes/admin/Shows/TV
-	onair	ONAIR_DIR	/Volumes/admin/Shows/TV\ currently\ airing
+	shows	SHOWS_DIR	/Volumes/Shows
+	movies	MOVIES_DIR	/Volumes/Shows/Movies
+	tv	TV_DIR		/Volumes/Shows/TV
+	onair	ONAIR_DIR	/Volumes/Shows/TV\ Airing
 
-	tv	TV_DIR		/Volumes/admin/Shows/TV
 )
