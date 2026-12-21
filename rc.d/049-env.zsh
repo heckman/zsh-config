@@ -48,3 +48,10 @@ HISTFILE=$ZDOTDIR/private/.zsh_history
 # private keys for recipients in files:  ~/.config/sops/age/keys.txt ~/.ssh/id_ed25519
 export SOPS_AGE_RECIPIENTS="age1qt9g89nx8y2dyglnmlt670jn05y3u6lk3tsaejjpnj4cwjzv9uvqlevesq,ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID5e5kCt+vtiPBxsHt1N1nSpsOM4HwCDOov1+yzbZy+E erik@domo-20251105"
 #;
+
+
+#: goku
+# goku composes karabiner elements settings using an edn file,
+# unfortunately, its default location is annoying (~/.config/karabiner.edn)
+export GOKU_EDN_CONFIG_FILE="$XDG_CONFIG_HOME/goku/karabiner.edn"
+#;
