@@ -39,23 +39,23 @@ directories+=(
 	bin	XDG_BIN_HOME		~/.local/bin
 
 	# typical locations for user.dirs (capitalized)
-	k	XDG_DESKTOP_DIR		~/desktop
-	d	XDG_DOCUMENTS_DIR	~/documents
-	y	XDG_DOWNLOAD_DIR	~/downloads
-	mus	XDG_MUSIC_DIR		~/music
-	pic	XDG_PICTURES_DIR	~/pictures
-	p	XDG_PROJECTS_DIR	~/projects
-	pub	XDG_PUBLICSHARE_DIR	~/public
-	tpl	XDG_TEMPLATES_DIR	~/templates
-	vid	XDG_VIDEOS_DIR		~/videos
+	k	XDG_DESKTOP_DIR		~/Desktop
+	d	XDG_DOCUMENTS_DIR	~/Documents
+	y	XDG_DOWNLOAD_DIR	~/Downloads
+	mus	XDG_MUSIC_DIR		~/Music
+	pic	XDG_PICTURES_DIR	~/Pictures
+	p	XDG_PROJECTS_DIR	~/Projects
+	pub	XDG_PUBLICSHARE_DIR	~/Public
+	tpl	XDG_TEMPLATES_DIR	~/Templates
+	vid	XDG_VIDEOS_DIR		~/Videos
 
 	# typical locations I use
-	bak	-			~/backups
-	cld     -			~/cloud
-	img     -			~/images
-	mov     -			~/movies
-	tmp     -			~/temp
-	scn     -			~/scans
+	bak	-			~/Backups
+	cld     -			~/Cloud
+	img     -			~/Images
+	mov     -			~/Movies
+	tmp     -			~/Temp
+	scn     -			~/Scans
 
 	# other named directories I tend to use on every machine
 	r	REPOS	~/repos
