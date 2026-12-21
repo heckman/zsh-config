@@ -8,7 +8,7 @@ alias o='open'
 alias v='view' # a custom function
 alias c='code'
 alias c.='c -r .'
-alias c.z='code -r $ZDOTDIR'
+alias c.z='code -r $ZDOTDIR/zsh-config.code-workspace'
 
 #;
 
