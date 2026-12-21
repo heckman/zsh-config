@@ -7,8 +7,8 @@ alias zsh-f='/usr/bin/env -i PATH=/usr/bin:/bin zsh -f'
 alias o='open'
 alias v='view' # a custom function
 alias c='code'
-alias c.='c .'
-alias c.z='code $ZDOTDIR'
+alias c.='c -r .'
+alias c.z='code -r $ZDOTDIR'
 
 #;
 
