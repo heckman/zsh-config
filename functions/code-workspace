@@ -43,13 +43,13 @@ if [[ $workspace != *:* ]] {
 
 	code -r ${~workspace}
 
-} elif [[ ${workspace%%:*} == ${HOST%[.-]*} ]] {
+} elif [[ $workspace_host == ${HOST%[.-]*} ]] {
 
 	code -r $workspace_path
 
 } elif [[ $TERM_PROGRAM != 'vscode' || -z ${SSH_CONNECTION-} ]] {
 
-	code --file-uri vscode-remote://ssh-remote+${workspace_host//:/}
+	code --file-uri vscode-remote://ssh-remote+$workspace_host$workspace_path
 
 } else {
 	print -u2 "Error: $workspace is not a local workspace."
