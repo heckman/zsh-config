@@ -22,7 +22,7 @@ code-workspace(){
 		print -u2 "Error: $target is not a local workspace."
 		return 2
 	}
-	code -r $target_path
+	code -r ${~target_path}
 }
 } elif [[ -n ${SSH_CONNECTION-} ]] {
 code-workspace(){
