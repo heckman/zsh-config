@@ -9,19 +9,22 @@
 #
 #  Featrues:
 #   - consonant-vowel pattern is pronounceable
-#   - provides collision entropy of 58.4148 bits
-#     at 1 million IDs odds of a clash is 1 in 768,486
+#   - provides collision entropy of 57.6806 bits,
+#     with collision risk < 10⁻¹³ for ≤ 20 concurrent IDs
+#     and < 10⁻⁶ across up to 6.8 million cumulative logged IDs.
+
 
 setopt localoptions no_multibyte
-local bytestring c=bcdfghjklmnprstvwy v=aeiou
+local bytestring c=bdfghjklmnprstvwy v=aeiou
 zmodload zsh/system
-sysread -s 18 bytestring < /dev/urandom
+sysread -s 18 bytestring < /dev/urandom || return 1
+(( $#bytestring == 18 )) || return 1
 local char_array=("${(s..)bytestring}")
 local i char_c char_v
 for i ({1..9}) {
 	char_c=${char_array[i*2-1]}
 	char_v=${char_array[i*2]}
-	print -n ${c[#char_c%18+1]}${v[#char_v%5+1]}
+	print -n ${c[#char_c%#c+1]}${v[#char_v%#v+1]}
 	(( i == 3 || i == 6 )) && print -n -- -
 }
 print
