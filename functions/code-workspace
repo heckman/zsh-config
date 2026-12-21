@@ -1,0 +1,58 @@
+#!/bin/zsh (function)
+
+#: cd-target <symlink>
+
+# Change directory to the directory containing
+# the target of the specified symlink.
+#;
+
+[[ -n ${CODE_WORKSPACES-} ]] || {
+	print -u2 "Erro: no code workspaces defined."
+	return 3
+}
+
+local -A workspaces=(${=CODE_WORKSPACES})
+
+[[ -n ${1-} ]] || {
+	print -u2 "Usage: $0 <workspace-name>"
+	return 2
+}
+
+(( ${+workspaces[$1]} )) || {
+	print -u2 "Invalid workspace. Valid workspaces:"
+	for name location ( ${(kv)workspaces})
+		print -u2 -f "    %12s  %s\n" $name $location
+	return 2
+}
+
+
+if [[ -n ${SSH_CONNECTION-} && $TERM_PROGRAM != 'vscode' ]] {
+	print -u2 "Error: can't open vs-code through an SSH terminal."
+	return 1
+}
+
+(( $+commands[code] )) || {
+	print -u2 "Error: command 'code' not found.."
+	return 1
+}
+
+local workspace=${workspaces[$1]}
+local workspace_host=${workspace%%:*} workspace_path=${workspace##*:}
+
+if [[ $workspace != *:* ]] {
+
+	code -r ${~workspace}
+
+} elif [[ ${workspace%%:*} == ${HOST%[.-]*} ]] {
+
+	code -r $workspace_path
+
+} elif [[ $TERM_PROGRAM != 'vscode' || -z ${SSH_CONNECTION-} ]] {
+
+	code --file-uri vscode-remote://ssh-remote+${workspace_host//:/}
+
+} else {
+	print -u2 "Error: $workspace is not a local workspace."
+	return 2
+}
+
