@@ -33,9 +33,9 @@
 	fi
 
 	if (( #$host < 5 )) {
-		font_file=font_file_4
+		font_file=$font_file_4
 	} else {
-		font_file=font_file_5
+		font_file=$font_file_5
 	}
 
 	# 2. Pure-Zsh cursor positioning
