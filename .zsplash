@@ -3,8 +3,9 @@
 
 	local info_color=248
 
-	local font_file_4="$HOME/.local/share/figlet/DOS Rebel.flf"
-	local font_file_5="$HOME/.local/share/figlet/ANSI Shadow.flf"
+	local font_dir=$HOME/.local/share/figlet/
+	local font_file_4="$font_dir/DOS Rebel.flf"
+	local font_file_5="$font_dir/ANSI Shadow.flf"
 	local max_cols=60
 
 	# Clamp content width to 60 columns
@@ -19,7 +20,9 @@
 	host="${host%-<->}"
 
 	local font_file
-	if (( ${#host} < 5 )) {
+	if [[ -d $font_dir/$host.flf ]] {
+		font_file=$font_dir/$host.flf
+	} elif (( ${#host} < 5 )) {
 		font_file=$font_file_4
 	} else {
 		font_file=$font_file_5
