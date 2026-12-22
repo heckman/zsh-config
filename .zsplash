@@ -20,7 +20,7 @@
 	host="${host%-<->}"
 
 	local font_file
-	if [[ -d $font_dir/$host.flf ]] {
+	if [[ -f $font_dir/$host.flf ]] {
 		font_file=$font_dir/$host.flf
 	} elif (( ${#host} < 5 )) {
 		font_file=$font_file_4
