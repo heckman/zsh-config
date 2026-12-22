@@ -17,6 +17,14 @@
 	# 1. Cache the static figlet banner per hostname, font & width (with trailing whitespace stripped)
 	local host="${(%):-%m}"
 	host="${host%-<->}"
+
+	local font_file
+	if (( #$host < 5 )) {
+		font_file=$font_file_4
+	} else {
+		font_file=$font_file_5
+	}
+
 	local font_tag="${font_file:t:r}"
 	local cache_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh_banner_${host}_${font_tag}_${max_cols}"
 	local banner
@@ -31,12 +39,6 @@
 		banner="${(F)raw_lines}"
 		print -r -- "$banner" > "$cache_file"
 	fi
-
-	if (( #$host < 5 )) {
-		font_file=$font_file_4
-	} else {
-		font_file=$font_file_5
-	}
 
 	# 2. Pure-Zsh cursor positioning
 	local top_margin=$(( (LINES - 11) * 55 / 144 ))
