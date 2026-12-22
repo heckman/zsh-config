@@ -19,7 +19,7 @@
 	host="${host%-<->}"
 
 	local font_file
-	if (( #$host < 5 )) {
+	if (( ${#host} < 5 )) {
 		font_file=$font_file_4
 	} else {
 		font_file=$font_file_5
