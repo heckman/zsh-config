@@ -171,10 +171,31 @@
 
 	# --- Other logged-in users (unique usernames, omitting current user) ---
 	local me="${USERNAME:-$USER}"
-	local -a all_users=( ${(u)${(@f)"$(who 2>/dev/null)"}%% *} )
 	local -a other_users=( ${all_users:#$me} )
-	(( ${#other_users} > 0 )) && users_str="Users ${(j:, :)other_users}"
+	local -a user_lines=()
 
+	if (( ${#other_users} > 0 )); then
+		# 1. Find the length of the longest username and add 4 spaces for column padding
+		local -i max_len=0
+		for u in $other_users; do
+			(( ${#u} > max_len )) && max_len=${#u}
+		done
+		local -i col_w=$(( max_len + 4 ))
+
+		# 2. Loop 3 items at a time and append each formatted row to the array
+		local -i i=1
+		local row=""
+		while (( i <= ${#other_users} )); do
+			printf -v row "%-${col_w}s%-${col_w}s%s" \
+			"${other_users[i]}" \
+			"${other_users[i+1]}" \
+			"${other_users[i+2]}"
+
+			# Trim trailing spaces so your later centering logic measures the true line width
+			user_lines+=( "${row%% #}" )
+			(( i += 3 ))
+		done
+	fi
 	# 5. Render Centered Info Blocks
 	local -a blocks=(
 		# $'\e[2A'
@@ -184,7 +205,7 @@
 		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE) $up_str"
 		"$stats_line"
 	)
-	[[ -n "$users_str" ]] && blocks+=( "" "$users_str" )
+	[[ -n "$user_lines" ]] && blocks+=( "" $user_lines )
 
 	local block
 	for block in "${blocks[@]}"; do
