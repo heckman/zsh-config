@@ -49,7 +49,8 @@
 		else export $var=$dir
 		fi
 	}
-	# hash the directory in each variable, if it exists
+	# hash the directory in each variable,
+	# and each directory without a variable (-)
 	for hsh var dir ( $directories ) {
 		[[ $hsh == - ]] && continue
 		if [[ $var == - ]]
