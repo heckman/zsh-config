@@ -3,8 +3,8 @@
 
 	local info_color=248
 
-	local font_file="$HOME/.local/share/figlet/DOS Rebel.flf"
-	# local font_file="$HOME/.local/share/figlet/ANSI Shadow.flf"
+	# local font_file="$HOME/.local/share/figlet/DOS Rebel.flf"
+	local font_file="$HOME/.local/share/figlet/ANSI Shadow.flf"
 	local max_cols=60
 
 	# Clamp content width to 60 columns
@@ -167,7 +167,6 @@
 	# 5. Render Centered Info Blocks
 	local -a blocks=(
 		# $'\e[2A'
-		""
 		""
 		"$time_str"
 		""
