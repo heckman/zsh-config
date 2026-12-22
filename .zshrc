@@ -181,7 +181,7 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 
 } "$@"
 
-if [[ -o interactive && -t 1 ]] {
+if [[ -o interactive ]] {
 	print READY.
 }
 

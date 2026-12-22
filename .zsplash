@@ -1,34 +1,46 @@
 (){
-	# Bright colours
-	# local colors=(196 202 208 214 220 226 190 154 118 82 46 47 48 49 50 51 45 39 33 27 21 57 93 129 165 201 200 199 198 197)
-  	# Darker colours
+	zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS 2>/dev/null
+
+	local info_color=248
+	local font_file="$HOME/.local/share/figlet/Univers.flf"
+	local max_cols=60
+
+	# Clamp content width to 60 columns
+	local eff_cols=$(( COLUMNS < max_cols ? COLUMNS : max_cols ))
+
 	# Balanced mid-tone 256-color rainbow palette
 	local colors=(160 166 172 178 142 106 70 35 36 37 31 32 26 62 98 134 163 162)
 	local num_colors=${#colors}
 
-	# 1. Cache the static figlet banner once per hostname
+	# 1. Cache the static figlet banner per hostname, font & width (with trailing whitespace stripped)
 	local host="${(%):-%m}"
 	host="${host%-<->}"
-	local cache_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh_banner_${host}"
+	local font_tag="${font_file:t:r}"
+	local cache_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh_banner_${host}_${font_tag}_${max_cols}"
 	local banner
 	if [[ -r "$cache_file" ]]; then
 		banner="$(<"$cache_file")"
 	else
 		mkdir -p "${cache_file:h}"
-		banner="$(figlet -f univers "$host")"
+		banner="$(figlet -w "$max_cols" -f "$font_file" "$host")"
+		# Strip trailing spaces from every line so centering uses true visual width
+		local -a raw_lines=( "${(@f)banner}" )
+		raw_lines=( "${raw_lines[@]%%[[:space:]]##}" )
+		banner="${(F)raw_lines}"
 		print -r -- "$banner" > "$cache_file"
 	fi
 
-	# 2. Pure-Zsh cursor positioning (replaces 2x `tput`)
-	local top_margin=$(( (LINES - 8) * 55 / 144 ))
+	# 2. Pure-Zsh cursor positioning
+	local top_margin=$(( (LINES - 11) * 55 / 144 ))
 	(( top_margin < 0 )) && top_margin=0
 	printf '\e[%d;1H' $(( top_margin + 1 ))
 
-	# 3. Pure-Zsh diagonal rainbow renderer (replaces `awk`)
+	# 3. Pure-Zsh diagonal rainbow renderer (centered across full COLUMNS)
 	local -a banner_lines=( "${(@f)banner}" )
-	local max_len=0 line
+	local max_len=0 line trimmed
 	for line in "${banner_lines[@]}"; do
-		(( ${#line} > max_len )) && max_len=${#line}
+		trimmed="${line%"${line##*[![:space:]]}"}"
+		(( ${#trimmed} > max_len )) && max_len=${#trimmed}
 	done
 	local pad=$(( (COLUMNS - max_len) / 2 ))
 	(( pad < 0 )) && pad=0
@@ -38,13 +50,13 @@
 
 	local row=1 col ch idx
 	for line in "${banner_lines[@]}"; do
+		trimmed="${line%"${line##*[![:space:]]}"}"
 		out+="$pad_str"
-		for (( col = 1; col <= ${#line}; col++ )); do
-			ch="${line[col]}"
+		for (( col = 1; col <= ${#trimmed}; col++ )); do
+			ch="${trimmed[col]}"
 			if [[ "$ch" == " " || "$ch" == $'\t' ]]; then
 				out+="$ch"
 			else
-				# Integer math equivalent to: int((col * 0.5 + row * 2.0) % num_colors) + 1
 				idx=$(( ((col + row * 4) / 2) % num_colors + 1 ))
 				out+=$'\e[38;5;'${colors[idx]}'m'${ch}
 			fi
@@ -54,97 +66,122 @@
 	done
 	print -rn -- "$out"
 
-	# 4. Remaining info blocks (native uptime on Linux/macOS to skip `uptime | sed`)
-	local up_str=""
-	if [[ -r /proc/uptime ]]; then
+	# 4. Fast System Stats (Uptime, Mem %, Swap % [if enabled], Load %, Other Users)
+	local up_str="" disk_str="" mem_str="" swap_str="" cpu_str="" users_str="" time_str=""
+	strftime -s time_str '%H:%M %A %d %B %Y' $EPOCHSECONDS
+
+	# --- Disk (/) via single df call ---
+	local -a df_out=( ${=${(f)"$(df -k / 2>/dev/null)"}[2]} )
+	(( ${#df_out} >= 5 )) && disk_str="Disk ${df_out[5]}"
+
+	if [[ -r /proc/meminfo ]]; then
+		# --- LINUX: Zero-fork reads ---
 		local -a up_parts=( $(</proc/uptime) )
 		local secs=${up_parts[1]%.*}
 		local days=$(( secs / 86400 )) hrs=$(( (secs % 86400) / 3600 )) mins=$(( (secs % 3600) / 60 ))
 		up_str="up ${days:+$days days, }${hrs}h ${mins}m"
+
+		# 1-minute load as % of logical CPU cores
+		local -a load_parts=( $(</proc/loadavg) )
+		local ncpu=0 load_pct=0
+		if [[ -r /sys/devices/system/cpu/online ]]; then
+			local online="$(</sys/devices/system/cpu/online)"
+			online="${online//[[:space:]]/}"
+			if [[ "$online" == *-* ]]; then
+				ncpu=$(( ${online##*-} + 1 ))
+			elif [[ -n "$online" ]]; then
+				ncpu=1
+			fi
+		fi
+		(( ncpu <= 0 )) && ncpu="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null)"
+		if (( ncpu > 0 )); then
+			printf -v load_pct "%.0f" $(( load_parts[1] * 100.0 / ncpu ))
+			cpu_str="Load ${load_pct}%"
+		fi
+
+		# Memory % and Swap % (only if SwapTotal > 0)
+		local meminfo="$(</proc/meminfo)"
+		local mem_tot=${${(M)${(f)meminfo}:#MemTotal:*}//[^0-9]/}
+		local mem_avail=${${(M)${(f)meminfo}:#MemAvailable:*}//[^0-9]/}
+		local mem_pct=$(( (mem_tot - mem_avail) * 100 / mem_tot ))
+		mem_str="Mem ${mem_pct}%"
+
+		local swap_tot=${${(M)${(f)meminfo}:#SwapTotal:*}//[^0-9]/}
+		local swap_free=${${(M)${(f)meminfo}:#SwapFree:*}//[^0-9]/}
+		if (( swap_tot > 0 )); then
+			local swap_pct=$(( (swap_tot - swap_free) * 100 / swap_tot ))
+			swap_str="Swap ${swap_pct}%"
+		fi
 	else
-		# Fallback for macOS/BSD (only 1 fork instead of 2; Zsh strips the timestamp)
+		# --- macOS / BSD ---
 		up_str="$(uptime)"
+		local load_raw="${up_str##*load averages: }"
 		up_str="${up_str##*[0-9]:[0-9][0-9] }"
+		up_str="${up_str%%, [0-9]* user*}"
+		local load_1m="${load_raw%% *}"
+		local ncpu=$(sysctl -n hw.ncpu 2>/dev/null)
+		local load_pct=0
+		if (( ncpu > 0 )); then
+			printf -v load_pct "%.0f" $(( load_1m * 100.0 / ncpu ))
+			cpu_str="Load ${load_pct}%"
+		fi
+
+		local mem_tot_bytes=$(sysctl -n hw.memsize 2>/dev/null)
+		local vm="$(vm_stat 2>/dev/null)"
+		if [[ -n "$mem_tot_bytes" && -n "$vm" ]]; then
+			local page_size=${${(M)${(f)vm}:#*page size of*}//[^0-9]/}
+			local active=${${(M)${(f)vm}:#Pages active:*}//[^0-9]/}
+			local wired=${${(M)${(f)vm}:#Pages wired down:*}//[^0-9]/}
+			local compressed=${${(M)${(f)vm}:#Pages occupied by compressor:*}//[^0-9]/}
+			local used_bytes=$(( (active + wired + compressed) * page_size ))
+			local mem_pct=$(( used_bytes * 100 / mem_tot_bytes ))
+			mem_str="Mem ${mem_pct}%"
+		fi
+
+		# Swap % via sysctl vm.swapusage (only if total > 0)
+		local swap_raw=$(sysctl -n vm.swapusage 2>/dev/null)
+		local swap_tot=${${swap_raw#*total = }%%M*}
+		local swap_used=${${swap_raw#*used = }%%M*}
+		if (( ${swap_tot%.*} > 0 )); then
+			local swap_pct=$(( ${swap_used%.*} * 100 / ${swap_tot%.*} ))
+			swap_str="Swap ${swap_pct}%"
+		fi
 	fi
 
+	# Build stats line dynamically (omits Swap cleanly when disabled)
+	local -a stats=()
+	[[ -n "$disk_str" ]] && stats+=( "$disk_str" )
+	[[ -n "$mem_str"  ]] && stats+=( "$mem_str" )
+	[[ -n "$swap_str" ]] && stats+=( "$swap_str" )
+	[[ -n "$cpu_str"  ]] && stats+=( "$cpu_str" )
+	local stats_line="${(j: · :)stats}"
+
+	# --- Other logged-in users (unique usernames, omitting current user) ---
+	local me="${USERNAME:-$USER}"
+	local -a all_users=( ${(u)${(@f)"$(who 2>/dev/null)"}%% *} )
+	local -a other_users=( ${all_users:#$me} )
+	(( ${#other_users} > 0 )) && users_str="Users ${(j:, :)other_users}"
+
+	# 5. Render Centered Info Blocks
 	local -a blocks=(
-		$'\e[2A'
-		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE)"
-		"${(%):-%D{%H:%M %A %d %B %Y}"
+		# $'\e[2A'
 		""
-		"$up_str"
+		""
+		"$time_str"
+		""
+		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE) $up_str"
+		"$stats_line"
 	)
+	[[ -n "$users_str" ]] && blocks+=( "" "$users_str" )
 
 	local block
 	for block in "${blocks[@]}"; do
+		(( ${#block} > eff_cols )) && block="${block:0:$eff_cols}"
 		pad=$(( (COLUMNS - ${#block}) / 2 ))
 		(( pad < 0 )) && pad=0
-		printf '\e[38;5;231m%*s%s\n' $pad "" "$block"
+		printf '\e[38;5;%sm%*s%s\n' "$info_color" $pad "" "$block"
 	done
 
-	# Move cursor to bottom (replaces second `tput`)
+	# Move cursor to bottom
 	printf '\e[%d;1H' "$LINES"
 }
-
-# (){
-# 	# Bright
-# 	# local colors=(196 202 208 214 220 226 190 154 118 82 46 47 48 49 50 51 45 39 33 27 21 57 93 129 165 201 200 199 198 197)
-# 	# Balanced mid-tone 256-color rainbow palette (crimson -> amber -> emerald -> teal -> cobalt -> violet -> magenta)
-# 	local colors=(160 166 172 178 142 106 70 35 36 37 31 32 26 62 98 134 163 162)
-# 	# Deep, dark 256-color rainbow palette (reds -> golds -> forest greens -> deep blues -> purples)
-# 	# local colors=(52 88 124 130 136 94 58 22 28 29 23 24 18 19 54 55 53 89)
-
-# 	local host='%m'
-# 	local top_margin=$(((LINES-8)*55/144))
-# 	local block blocks=(
-# 		"$(figlet -f univers ${(%)host%-<->})"
-# 		"%{\e[2A%}"
-# 		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE)"
-# 		"%D{%H:%M %A %d %B %Y}"
-# 		"\r"
-# 		"$(uptime | sed 's/^ *[0-9:]* *//')"
-# 	)
-# 	tput cup $top_margin 0
-
-# 	local first_block=1
-# 	for block ($blocks) {
-# 		local max_len=0 pad
-# 		for line in "${(f%)block[@]}"
-# 		do
-# 			(( ${#line} > max_len )) && max_len=${#line}
-# 		done
-# 		pad=$(( (COLUMNS - max_len) / 2 ))
-# 		(( pad < 0 )) && pad=0
-# 		if ((first_block)) {
-# 			awk -v palette="${colors[*]}" -v pad="$pad" '
-# 				BEGIN {
-# 					n = split(palette, c, " ")
-# 					freq = 0.5   # Adjust for tighter or wider color bands
-# 					spread = 2.0 # Adjust for diagonal slant angle
-# 				}
-# 				{
-# 					printf "%*s",pad,""
-# 					for (i = 1; i <= length($0); i++) {
-# 						ch = substr($0, i, 1)
-# 						if (ch == " " || ch == "\t") {
-# 							printf "%s", ch
-# 						} else {
-# 							idx = int((i * freq + NR * spread) % n) + 1
-# 							printf "\033[38;5;%sm%s", c[idx], ch
-# 						}
-# 					}
-# 					printf "\033[0m\n"
-# 				}
-# 			' <<< "$block"
-# 			first_block=0
-# 		} else {
-# 			for line in "${(f%)block}"
-# 			do
-# 				printf "\033[38;5;231m%*s" $pad ""
-# 				print $line
-# 			done
-# 		}
-# 	}
-
-# 	tput cup $LINES 0
-# }
