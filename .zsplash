@@ -3,8 +3,8 @@
 
 	local info_color=248
 
-	# local font_file="$HOME/.local/share/figlet/DOS Rebel.flf"
-	local font_file="$HOME/.local/share/figlet/ANSI Shadow.flf"
+	local font_file_4="$HOME/.local/share/figlet/DOS Rebel.flf"
+	local font_file_5="$HOME/.local/share/figlet/ANSI Shadow.flf"
 	local max_cols=60
 
 	# Clamp content width to 60 columns
@@ -31,6 +31,12 @@
 		banner="${(F)raw_lines}"
 		print -r -- "$banner" > "$cache_file"
 	fi
+
+	if (( #$host < 5 )) {
+		font_file=font_file_4
+	} else {
+		font_file=font_file_5
+	}
 
 	# 2. Pure-Zsh cursor positioning
 	local top_margin=$(( (LINES - 11) * 55 / 144 ))
