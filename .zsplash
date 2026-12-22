@@ -1,0 +1,150 @@
+(){
+	# Bright colours
+	# local colors=(196 202 208 214 220 226 190 154 118 82 46 47 48 49 50 51 45 39 33 27 21 57 93 129 165 201 200 199 198 197)
+  	# Darker colours
+	# Balanced mid-tone 256-color rainbow palette
+	local colors=(160 166 172 178 142 106 70 35 36 37 31 32 26 62 98 134 163 162)
+	local num_colors=${#colors}
+
+	# 1. Cache the static figlet banner once per hostname
+	local host="${(%):-%m}"
+	host="${host%-<->}"
+	local cache_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh_banner_${host}"
+	local banner
+	if [[ -r "$cache_file" ]]; then
+		banner="$(<"$cache_file")"
+	else
+		mkdir -p "${cache_file:h}"
+		banner="$(figlet -f univers "$host")"
+		print -r -- "$banner" > "$cache_file"
+	fi
+
+	# 2. Pure-Zsh cursor positioning (replaces 2x `tput`)
+	local top_margin=$(( (LINES - 8) * 55 / 144 ))
+	(( top_margin < 0 )) && top_margin=0
+	printf '\e[%d;1H' $(( top_margin + 1 ))
+
+	# 3. Pure-Zsh diagonal rainbow renderer (replaces `awk`)
+	local -a banner_lines=( "${(@f)banner}" )
+	local max_len=0 line
+	for line in "${banner_lines[@]}"; do
+		(( ${#line} > max_len )) && max_len=${#line}
+	done
+	local pad=$(( (COLUMNS - max_len) / 2 ))
+	(( pad < 0 )) && pad=0
+
+	local out="" pad_str=""
+	(( pad > 0 )) && printf -v pad_str "%${pad}s" ""
+
+	local row=1 col ch idx
+	for line in "${banner_lines[@]}"; do
+		out+="$pad_str"
+		for (( col = 1; col <= ${#line}; col++ )); do
+			ch="${line[col]}"
+			if [[ "$ch" == " " || "$ch" == $'\t' ]]; then
+				out+="$ch"
+			else
+				# Integer math equivalent to: int((col * 0.5 + row * 2.0) % num_colors) + 1
+				idx=$(( ((col + row * 4) / 2) % num_colors + 1 ))
+				out+=$'\e[38;5;'${colors[idx]}'m'${ch}
+			fi
+		done
+		out+=$'\e[0m\n'
+		(( row++ ))
+	done
+	print -rn -- "$out"
+
+	# 4. Remaining info blocks (native uptime on Linux/macOS to skip `uptime | sed`)
+	local up_str=""
+	if [[ -r /proc/uptime ]]; then
+		local -a up_parts=( $(</proc/uptime) )
+		local secs=${up_parts[1]%.*}
+		local days=$(( secs / 86400 )) hrs=$(( (secs % 86400) / 3600 )) mins=$(( (secs % 3600) / 60 ))
+		up_str="up ${days:+$days days, }${hrs}h ${mins}m"
+	else
+		# Fallback for macOS/BSD (only 1 fork instead of 2; Zsh strips the timestamp)
+		up_str="$(uptime)"
+		up_str="${up_str##*[0-9]:[0-9][0-9] }"
+	fi
+
+	local -a blocks=(
+		$'\e[2A'
+		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE)"
+		"${(%):-%D{%H:%M %A %d %B %Y}"
+		""
+		"$up_str"
+	)
+
+	local block
+	for block in "${blocks[@]}"; do
+		pad=$(( (COLUMNS - ${#block}) / 2 ))
+		(( pad < 0 )) && pad=0
+		printf '\e[38;5;231m%*s%s\n' $pad "" "$block"
+	done
+
+	# Move cursor to bottom (replaces second `tput`)
+	printf '\e[%d;1H' "$LINES"
+}
+
+# (){
+# 	# Bright
+# 	# local colors=(196 202 208 214 220 226 190 154 118 82 46 47 48 49 50 51 45 39 33 27 21 57 93 129 165 201 200 199 198 197)
+# 	# Balanced mid-tone 256-color rainbow palette (crimson -> amber -> emerald -> teal -> cobalt -> violet -> magenta)
+# 	local colors=(160 166 172 178 142 106 70 35 36 37 31 32 26 62 98 134 163 162)
+# 	# Deep, dark 256-color rainbow palette (reds -> golds -> forest greens -> deep blues -> purples)
+# 	# local colors=(52 88 124 130 136 94 58 22 28 29 23 24 18 19 54 55 53 89)
+
+# 	local host='%m'
+# 	local top_margin=$(((LINES-8)*55/144))
+# 	local block blocks=(
+# 		"$(figlet -f univers ${(%)host%-<->})"
+# 		"%{\e[2A%}"
+# 		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE)"
+# 		"%D{%H:%M %A %d %B %Y}"
+# 		"\r"
+# 		"$(uptime | sed 's/^ *[0-9:]* *//')"
+# 	)
+# 	tput cup $top_margin 0
+
+# 	local first_block=1
+# 	for block ($blocks) {
+# 		local max_len=0 pad
+# 		for line in "${(f%)block[@]}"
+# 		do
+# 			(( ${#line} > max_len )) && max_len=${#line}
+# 		done
+# 		pad=$(( (COLUMNS - max_len) / 2 ))
+# 		(( pad < 0 )) && pad=0
+# 		if ((first_block)) {
+# 			awk -v palette="${colors[*]}" -v pad="$pad" '
+# 				BEGIN {
+# 					n = split(palette, c, " ")
+# 					freq = 0.5   # Adjust for tighter or wider color bands
+# 					spread = 2.0 # Adjust for diagonal slant angle
+# 				}
+# 				{
+# 					printf "%*s",pad,""
+# 					for (i = 1; i <= length($0); i++) {
+# 						ch = substr($0, i, 1)
+# 						if (ch == " " || ch == "\t") {
+# 							printf "%s", ch
+# 						} else {
+# 							idx = int((i * freq + NR * spread) % n) + 1
+# 							printf "\033[38;5;%sm%s", c[idx], ch
+# 						}
+# 					}
+# 					printf "\033[0m\n"
+# 				}
+# 			' <<< "$block"
+# 			first_block=0
+# 		} else {
+# 			for line in "${(f%)block}"
+# 			do
+# 				printf "\033[38;5;231m%*s" $pad ""
+# 				print $line
+# 			done
+# 		}
+# 	}
+
+# 	tput cup $LINES 0
+# }
