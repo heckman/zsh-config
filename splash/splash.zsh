@@ -1,32 +1,37 @@
 (){
+	# uses font in $config_dir with name of host(.flf)
+	# or one of the presets in $font_dir
+	# depending on the length of the hostname
+
 	zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS 2>/dev/null
 
-	local font_dir=$ZDOTDIR/splash/figlet-fonts
-	local font_file_4="$font_dir/DOS Rebel.flf"
-	local font_file_5="$font_dir/ANSI Shadow.flf"
+	local config_dir=$HOME/.config/figlet
+	local font_dir=$HOME/.local/share/figlet
+	local font_file_short="$font_dir/DOS Rebel.flf"
+	local font_file_long="$font_dir/ANSI Shadow.flf"
 	local sep=' · '
 	local info_color=248
 
 	local max_cols=60
+	# Balanced mid-tone 256-color rainbow palette
+	local colors=(160 166 172 178 142 106 70 35 36 37 31 32 26 62 98 134 163 162)
+	local num_colors=${#colors}
 
 	# Clamp content width to 60 columns
 	local eff_cols=$(( COLUMNS < max_cols ? COLUMNS : max_cols ))
 
-	# Balanced mid-tone 256-color rainbow palette
-	local colors=(160 166 172 178 142 106 70 35 36 37 31 32 26 62 98 134 163 162)
-	local num_colors=${#colors}
 
 	# 1. Cache the static figlet banner per hostname, font & width (with trailing whitespace stripped)
 	local host="${(%):-%m}"
 	host="${host%-<->}"
 
 	local font_file
-	if [[ -f $font_dir/$host.flf ]] {
-		font_file=$font_dir/$host.flf
+	if [[ -f $config_dir/$host.flf ]] {
+		font_file=$config_dir/$host.flf
 	} elif (( ${#host} < 5 )) {
-		font_file=$font_file_4
+		font_file=$font_file_short
 	} else {
-		font_file=$font_file_5
+		font_file=$font_file_long
 	}
 
 	local font_tag="${font_file:t:r}"
