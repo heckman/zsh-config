@@ -86,7 +86,7 @@
 
 	# --- Disk (/) via single df call ---
 	local -a df_out=( ${=${(f)"$(df -k / 2>/dev/null)"}[2]} )
-	(( ${#df_out} >= 5 )) && disk_str="Disk $((100-100*df_out[4]/df_out[2]))% (${df_out[5]})"
+	(( ${#df_out} >= 5 )) && disk_str="Disk $((100-100*df_out[4]/df_out[2]))%"
 
 
 	if [[ -r /proc/meminfo ]]; then
