@@ -141,7 +141,7 @@ fi
 #----
 if (( $+commands[eza] ))
 then
-	alias ll='eza --long --git --classify always --hyperlink --no-quotes --time-style=long-iso --show-symlinks'
+	alias ll='eza --long --group --git --classify always --hyperlink --no-quotes --time-style=long-iso --show-symlinks'
 	alias llaa='ll --all'
 	alias laal=llaa
 	alias lala=llaa
