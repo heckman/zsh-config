@@ -141,39 +141,41 @@ fi
 #----
 if (( $+commands[eza] ))
 then
-	alias ll='eza --long --group --git --classify always --hyperlink --no-quotes --time-style=long-iso --show-symlinks'
-	alias llaa='ll --all'
-	alias laal=llaa
-	alias lala=llaa
-	alias lla='llaa --ignore-glob=".DS_Store|.AppleDouble*"'
-	alias lal=lla
 
-	alias l='ll --time-style=relative --no-user --no-permissions'
+	alias l=' eza --long --no-user --no-permissions --time-style=relative --git --classify always --hyperlink --no-quotes --show-symlinks'
+	alias ll='eza --long --group                    --time-style=long-iso --git --classify always --hyperlink --no-quotes --show-symlinks'
+	alias llaa='ll --all'
+	alias lla='llaa --ignore-glob=".DS_Store|.AppleDouble*"'
 	alias laa='l --all'
 	alias la='laa --ignore-glob=".DS_Store|.AppleDouble"'
 
-	alias lsd='ll --only-dirs'
-	alias ld='lsd' # occludes /usr/bin/ld which is a linker
+	alias lld='ll --only-dirs'
+	alias ld='l --only-dirs' # occludes /usr/bin/ld which is a linker
 
 	alias lg='laa | grep -i'
 
 	alias l1='eza --oneline --no-quotes --no-symlinks'
 	# alias l='eza --oneline --no-quotes --show-symlinks --classify always --hyperlink'
+	alias l.='l -d .*'
+	alias ll.='ll -d .*'
+
 
 	alias lt='l --sort age'
 	alias lrt='l --sort time'
 	alias llt='ll --sort age'
 	alias llrt='ll --sort time'
 
+	alias lat='la --sort age'
+	alias lart='la --sort time'
+	alias llat='lla --sort age'
+	alias llart='lla --sort time'
+
 	alias ltr='eza --tree'
 	alias ltrd='eza --tree --only-dirs'
 else
 	alias ll='ls -l'
 	alias llaa='ll -A'
-	alias laal=llaa
-	alias lala=llaa
 	alias lla='ll -d .*(~.DS_Store|~.AppleDouble*) *' #! requires extended glob
-	alias lal=lla
 
 	alias l='ls'
 	alias laa='l -A'
@@ -181,11 +183,18 @@ else
 
 	alias lg='ls -A1 | grep -i'
 	alias l1='ls -1'
+	alias l.='l -d .*'
+	alias ll.='ll -d .*'
 
 	alias lt='l -t'
 	alias lrt='l -rt'
 	alias llt='ll -t'
 	alias llrt='ll -rt'
+
+	alias lat='la -t'
+	alias lart='la -rt'
+	alias llat='lla -t'
+	alias llart='lla -rt'
 
 	alias ltr='tree'
 	alias ltrd='tree -d'
