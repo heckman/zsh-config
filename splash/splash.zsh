@@ -229,7 +229,7 @@
 		"$machine_str$sep$up_str"
 		"$stats_line"
 	)
-	[[ -n "$user_lines" ]] && blocks+=( "" ~~~ also logged in ~~~" ""  $user_lines )
+	[[ -n "$user_lines" ]] && blocks+=( "" "~~~ also logged in ~~~" ""  $user_lines )
 
 	local block
 	for block in "${blocks[@]}"; do
