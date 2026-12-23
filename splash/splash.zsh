@@ -131,8 +131,10 @@
 		# --- macOS / BSD ---
 		up_str="$(uptime)"
 		local load_raw="${up_str##*load averages: }"
-		up_str="${up_str##*[0-9]:[0-9][0-9] }"
-		up_str="${up_str%%, [0-9]* user*}"
+		up_str="up${up_str##*up}"
+		up_str="${up_str%%, [0-9]# user*}"
+		up_str="${${up_str//:/h }// 0/ }m"
+		up_str="${up_str// ##/ }"
 		local load_1m="${load_raw%% *}"
 		local ncpu=$(sysctl -n hw.ncpu 2>/dev/null)
 		local load_pct=0
@@ -205,7 +207,7 @@
 		""
 		"$time_str"
 		""
-		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE) $up_str"
+		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE) · $up_str"
 		"$stats_line"
 	)
 	[[ -n "$user_lines" ]] && blocks+=( "" $user_lines )
