@@ -4,7 +4,7 @@
 	local font_dir=$ZDOTDIR/splash/figlet-fonts
 	local font_file_4="$font_dir/DOS Rebel.flf"
 	local font_file_5="$font_dir/ANSI Shadow.flf"
-
+	local sep=' · '
 	local info_color=248
 
 	local max_cols=60
@@ -79,6 +79,25 @@
 		(( row++ ))
 	done
 	print -rn -- "$out"
+
+
+	# 3.5 Machine type
+
+	local machine_str=$OSTYPE # fallback
+	if [[ -r /System/Library/CoreServices/SystemVersion.plist ]] {
+		# macOS
+		machine_str="MacOS ${${$(</System/Library/CoreServices/SystemVersion.plist)#*ProductVersion</key>*<string>}%%</string>*}"
+	} elif [[ -r /etc/os-release ]] {
+		# Linux, BSD
+		for line ( "${(@f)$(< /etc/os-release)}" ) {
+			if [[ "$line" == PRETTY_NAME=* ]] {
+				machine_str="${(Q)${line#PRETTY_NAME=}}"
+				break
+			}
+		}
+	}
+	machine_str="$machine_str ($CPUTYPE)"
+
 
 	# 4. Fast System Stats (Uptime, Mem %, Swap % [if enabled], Load %, Other Users)
 	local up_str="" disk_str="" mem_str="" swap_str="" cpu_str="" users_str="" time_str=""
@@ -171,7 +190,7 @@
 	[[ -n "$mem_str"  ]] && stats+=( "$mem_str" )
 	[[ -n "$swap_str" ]] && stats+=( "$swap_str" )
 	[[ -n "$cpu_str"  ]] && stats+=( "$cpu_str" )
-	local stats_line="${(j: · :)stats}"
+	local stats_line="${(pj:$sep:)stats}"
 
 	# --- Other logged-in users (unique usernames, omitting current user) ---
 	local me="${USERNAME:-$USER}"
@@ -205,9 +224,9 @@
 		# $'\e[2A'
 		""
 		""
-		"$time_str"
-		""
-		"${(C)OSTYPE//[0-9.]/} ($CPUTYPE) · $up_str"
+		# "$time_str"
+		# ""
+		"$machine_str$sep$up_str"
 		"$stats_line"
 	)
 	[[ -n "$user_lines" ]] && blocks+=( "" $user_lines )
