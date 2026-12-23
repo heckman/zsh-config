@@ -193,8 +193,8 @@
 	local stats_line="${(pj:$sep:)stats}"
 
 	# --- Other logged-in users (unique usernames, omitting current user) ---
-	local me="${USERNAME:-$USER}"
-	local -a other_users=( ${all_users:#$me} )
+	local -a all_users=( ${(u)${(@f)"$(who 2>/dev/null)"}%% *} )
+	local -a other_users=( ${all_users:#$USERNAME} )
 	local -a user_lines=()
 
 	if (( ${#other_users} > 0 )); then
@@ -229,7 +229,7 @@
 		"$machine_str$sep$up_str"
 		"$stats_line"
 	)
-	[[ -n "$user_lines" ]] && blocks+=( "" $user_lines )
+	[[ -n "$user_lines" ]] && blocks+=( "" ~~~ also logged in ~~~" ""  $user_lines )
 
 	local block
 	for block in "${blocks[@]}"; do
