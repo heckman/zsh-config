@@ -4,8 +4,8 @@
 #
 # Documentation: https://github.com/romkatv/zsh4humans/blob/v5/README.md.
 
-if [[ -o interactive && -t 1 && -f $ZDOTDIR/.zsplash ]] {
-	source $ZDOTDIR/.zsplash
+if [[ -o interactive && -t 1 && -f $ZDOTDIR/splash/splash.zsh ]] {
+	source $ZDOTDIR/splash/splash.zsh
 }
 
 # Periodic auto-update on Zsh startup: 'ask' or 'no'.
@@ -180,10 +180,6 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 		source $f
 
 } "$@"
-
-if [[ -o interactive ]] {
-	print READY.
-}
 
 # automated additons to this file will be ignored
 return

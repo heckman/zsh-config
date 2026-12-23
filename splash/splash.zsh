@@ -1,11 +1,12 @@
 (){
 	zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS 2>/dev/null
 
-	local info_color=248
-
-	local font_dir=$HOME/.local/share/figlet/
+	local font_dir=$ZDOTDIR/splash/figlet-fonts
 	local font_file_4="$font_dir/DOS Rebel.flf"
 	local font_file_5="$font_dir/ANSI Shadow.flf"
+
+	local info_color=248
+
 	local max_cols=60
 
 	# Clamp content width to 60 columns
@@ -85,7 +86,8 @@
 
 	# --- Disk (/) via single df call ---
 	local -a df_out=( ${=${(f)"$(df -k / 2>/dev/null)"}[2]} )
-	(( ${#df_out} >= 5 )) && disk_str="Disk ${df_out[5]}"
+	(( ${#df_out} >= 5 )) && disk_str="Disk $((100-100*df_out[4]/df_out[2]))% (${df_out[5]})"
+
 
 	if [[ -r /proc/meminfo ]]; then
 		# --- LINUX: Zero-fork reads ---
@@ -199,6 +201,7 @@
 	# 5. Render Centered Info Blocks
 	local -a blocks=(
 		# $'\e[2A'
+		""
 		""
 		"$time_str"
 		""
