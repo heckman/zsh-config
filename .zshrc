@@ -71,10 +71,15 @@ z4h install heckman/macOS-alias-utils || return
 
 # fpath needs to be set before `z4h init`
 # inlcude some likely priority locations
+typeset -U fpath
+typeset -ga mise_roots
+(( $+commands[mise] )) && mise_roots=(${(f)"$(mise where 2>/dev/null)"})
+
 fpath=(
 	$ZDOTDIR/functions(N) # personal functions (all autoloaded)
 	$ZDOTDIR/functions/*(N/) # imported from plugins (all autoloaded)
 	~/.local/share/zsh/site-functions(N)
+	${^mise_roots}/{share/zsh/site-functions,share/zsh/vendor-completions,completions,functions}(N/)
 	$HOMEBREW_PREFIX/share/zsh-completions(N)
 	$fpath
 )

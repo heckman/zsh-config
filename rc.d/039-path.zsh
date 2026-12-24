@@ -8,6 +8,7 @@
 	typeset -a p=(
 		~/bin(/N) # my personal scripts
 		~/.local/bin(/N)
+		~/.local/share/mise/shims(N/) # insalled by mise-en-place
 	)
 
 	#;:
@@ -116,17 +117,34 @@
 	#;
 
 	#: manpath
-	# no need to set MANPATH as it is auto-generated from PATH
+	# the empty element at the end ensure auto-generated MANPATH will be appended
+	typeset -gx MANPATH
+	typeset -gU manpath
+	manpath=(
+		${^mise_roots}/{share/man,man}(N/)
+		$manpath
+		''
+	)
 	alias manpaths='manpath | tr ":" "\n"' #echo ${(F)manpath}
 	#;
 
 	#: infopath
-	# no need to set INFOPATH as it is auto-generated from PATH
+	# the empty element at the end ensure auto-generated INFOPATH will be appended
 	if (( $+commands[info] ))
 	then
+		typeset -gxT INFOPATH infopath
+		typeset -gU infopath
+		infopath=(
+			${^mise_roots}/{share/info,info}(N/)
+			$infopath
+			''
+		)
 		alias infopaths="info --debug=2 --output=/dev/null |& awk -F'info: adding | to INFOPATH' 'NF==3{print \$2}'"
+
 	fi
 	#;
+
+	unset mise_roots
 
 	#;:
 
