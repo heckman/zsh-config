@@ -2,7 +2,7 @@
 zsh-config_repo-dir = "{{ config_source | canonicalize | dirname }}"
 
 [bootstrap.hooks]
-pre-dotfiles = "{{ vars[zsh-config_repo-dir] }}/scripts/stash-dotfiles"
+pre-dotfiles = "{{ vars['zsh-config_repo-dir'] }}/scripts/stash-dotfiles"
 
 
 [dotfiles]
