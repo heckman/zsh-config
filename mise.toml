@@ -2,13 +2,9 @@
 zsh-config_repo-dir = "{{ config_source | canonicalize | dirname }}"
 
 [bootstrap.hooks]
-pre-dotfiles = "{{ vars['zsh-config_repo-dir'] }}/scripts/stash-dotfiles"
+pre-dotfiles = "{{ vars['zsh-config_repo-dir'] }}/scripts/install-home-dotfiles"
 
 
 [dotfiles]
 
 "~/.config/zsh" = { source = "~/repos/zsh-config", mode = "symlink" }
-
-# these get copied, because we dont want them to be updated in the repo
-"~/.zshenv"     = { source = "~/repos/zsh-config/home/.zshenv", mode = "copy", create_if_missing = true }
-"~/.zshrc"      = { source = "~/repos/zsh-config/home/.zshrc", mode = "copy", create_if_missing = true }

@@ -1,6 +1,9 @@
 #!/usr/bin/env zsh
 
 # stash existing zsh dot dirs in ~ to make room for new ones
+# then copy-in the new ones.
+#
+# existing files identical to the new ones are not backed up.
 #
 set -euo pipefail
 
@@ -12,9 +15,17 @@ zmodload zsh/datetime
 strftime -s timestamp '%Y-%m-%d_%H%M%S' $EPOCHSECONDS
 STASH_DIR="$ROOT/stashed~/zsh_dotfiles_$timestamp"
 
-to_keep=( ~/.z{sh_sessions,sh_history,calc_history}(N) )
-to_stash=( ~/.z{shenv,profile,shrc,login,logout}(N) )
-to_delete=( ~/.zcomp{dump,cache}*(N) )
+to_keep=( ~/.z{sh_sessions,sh_history,calc_history}(DN) )
+to_stash=( ~/.z{shenv,profile,shrc,login,logout}(DN) )
+to_delete=( ~/.zcomp{dump,cache}*(DN) )
+to_install=( $ROOT/home/*(DN) )
+
+for dotfile ( $to_install ) {
+	if [[ ! -L ~/$dotfile:t ]] && cmp -s $dotfile ~/$dotfile:t {
+		to_install=( ${to_install:#$dotfile} )
+		to_stash=( ${to_stash:#~/${dotfile:t}} )
+	}
+}
 
 if (( $#to_keep )) {
 	mv $to_keep $ROOT/
@@ -25,4 +36,7 @@ if (( $#to_stash )) {
 }
 if (( $#to_delete )) {
 	rm -rf $to_delete
+}
+if (( $#to_install )) {
+	cp $to_install ~/
 }
