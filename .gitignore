@@ -2,16 +2,16 @@
 
 .cache*
 
-/.zsh_sessions
 /.zcompdump*
 /.zcompcache
+/.zsh_sessions
 /.zsh_history
 /.zcalc_history
 
 /_
 /private
+/*~
 
 # subdirecties of the functions directories
 # are populated by /scripts/update-extractions
 /functions*/*/
-
