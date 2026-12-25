@@ -9,6 +9,3 @@
 #
 # (Returning just in case this file manages to get sourced.)
 return
-
-# bun completions
-[ -s "/Users/erik/.bun/_bun" ] && source "/Users/erik/.bun/_bun"
