@@ -21,7 +21,7 @@ to_delete=( ~/.zcomp{dump,cache}*(DN) )
 to_install=( $ROOT/home/*(DN) )
 
 for dotfile ( $to_install ) {
-	if [[ ! -L ~/$dotfile:t ]] && cmp -s $dotfile ~/$dotfile:t {
+	if {[[ ! -L ~/$dotfile:t ]] && cmp -s $dotfile ~/$dotfile:t} {
 		to_install=( ${to_install:#$dotfile} )
 		to_stash=( ${to_stash:#~/${dotfile:t}} )
 	}
