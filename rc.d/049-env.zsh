@@ -54,5 +54,6 @@ export SOPS_AGE_RECIPIENTS="age1qt9g89nx8y2dyglnmlt670jn05y3u6lk3tsaejjpnj4cwjzv
 #: goku
 # goku composes karabiner elements settings using an edn file,
 # unfortunately, its default location is annoying (~/.config/karabiner.edn)
-export GOKU_EDN_CONFIG_FILE="$XDG_CONFIG_HOME/goku/karabiner.edn"
+# I put it with karabiner's config, because I wont remember the name 'goku' later
+export GOKU_EDN_CONFIG_FILE="$XDG_CONFIG_HOME/karabiner/karabiner.edn"
 #;
