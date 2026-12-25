@@ -1,8 +1,8 @@
-[bootstrap.hooks]
+[vars]
+zsh-config_repo-dir = "{{ config_source | canonicalize | dirname }}"
 
-# This script clears the zsh dotfiles in ~
-# (moving some, stashing some, and deleting some)
-pre-dotfiles = "{{ config_source | canonicalize | dirname }}/scripts/stash-dotfiles"
+[bootstrap.hooks]
+pre-dotfiles = "{{ vars.zsh-config_repo-dir }}/scripts/stash-dotfiles"
 
 
 [dotfiles]
