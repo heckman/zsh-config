@@ -1,0 +1,28 @@
+#!/usr/bin/env zsh
+
+# stash existing zsh dot dirs in ~ to make room for new ones
+#
+set -euo pipefail
+
+# the new ZDOTDIR will be here, the repo root:
+ROOT="${${(%):-%x}:A:h:h}"
+
+# Load Zsh's built-in datetime module for strftime
+zmodload zsh/datetime
+strftime -s timestamp '%Y-%m-%d_%H%M%S' $EPOCHSECONDS
+STASH_DIR="$ROOT/stashed~/zsh_dotfiles_$timestamp"
+
+to_keep=( ~/.z{sh_sessions,sh_history,calc_history}(N) )
+to_stash=( ~/.z{shenv,profile,shrc,login,logout}(N) )
+to_delete=( ~/.zcomp{dump,cache}*(N) )
+
+if (( $#to_keep )) {
+	mv $to_keep $ROOT/
+}
+if (( $#to_stash )) {
+	mkdir -p $STASH_DIR
+	mv $to_stash $STASH_DIR/
+}
+if (( $#to_delete )) {
+	rm -rf $to_delete
+}
