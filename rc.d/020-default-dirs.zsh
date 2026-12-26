@@ -58,7 +58,7 @@ directories+=(
 	scn     -			~/Scans
 
 	# other named directories I tend to use on every machine
-	r	REPOS	~/repos
+	r	REPOS	~/Repos
 	l	-	~/.local
 	z	-	$ZDOTDIR
 
