@@ -1,10 +1,9 @@
 [vars]
 zsh-config_repo-dir = "{{ config_source | canonicalize | dirname }}"
 
-[bootstrap.hooks]
-pre-dotfiles = "{{ vars['zsh-config_repo-dir'] }}/scripts/install-home-dotfiles"
-
-
 [dotfiles]
-
 "~/.config/zsh" = { source = ".", mode = "symlink" }
+
+[bootstrap.hooks]
+# stash zsho dotfiles in ~ and install .zshenv and .zshrc there
+post-dotfiles = "{{ vars['zsh-config_repo-dir'] }}/scripts/install-home-dotfiles"
