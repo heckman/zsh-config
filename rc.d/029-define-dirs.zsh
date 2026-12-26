@@ -42,7 +42,7 @@
 		/(mnt|run|media|var|Volumes)/*|//*|*:*) ;;
       		*) [[ -d $dir ]] || {
 			[[ -d ${(L)dir} ]] && dir=${(L)dir}
-		} ||continue ;;
+		} || continue ;;
 		esac
 		if [[ $var == - ]]
 		then anonymous[$hsh]=$dir
@@ -63,4 +63,3 @@
 		fi
 	}
 }
-
